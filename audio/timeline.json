@@ -1,1 +1,1163 @@
-{"beats": {"0": 30.17, "1": 99.17, "2": 547.65, "3": 987.45, "4": 1505.44, "5": 1982.99, "6": 2479.64, "7": 2906.39}, "voice_end": 3464.82, "total": 7200.0}
+{
+ "beats": {
+  "0": 30.17,
+  "1": 90.0,
+  "2": 611.05,
+  "3": 1179.25,
+  "4": 1721.39,
+  "5": 2184.54,
+  "6": 2752.97,
+  "7": 3205.02
+ },
+ "voice_end": 3711.87,
+ "total": 7200.0,
+ "intro": "start",
+ "paras": [
+  {
+   "beat": 0,
+   "a": 30.17,
+   "b": 43.89,
+   "text": "Tonight, we're in the Scottish Highlands, at the head of Glen Coe, on a January "
+  },
+  {
+   "beat": 0,
+   "a": 45.49,
+   "b": 59.44,
+   "text": "The snow has closed the road across the moor, and there is nowhere at all that y"
+  },
+  {
+   "beat": 0,
+   "a": 61.05,
+   "b": 68.52,
+   "text": "There is a peat fire, and a kettle, and a lamp in the window."
+  },
+  {
+   "beat": 0,
+   "a": 72.12,
+   "b": 85.4,
+   "text": "So let the snow come down. We'll spend this long, quiet night at a little inn, w"
+  },
+  {
+   "beat": 1,
+   "a": 90.0,
+   "b": 99.14,
+   "text": "It is four o'clock in the afternoon, and already the light is going blue."
+  },
+  {
+   "beat": 1,
+   "a": 100.74,
+   "b": 115.84,
+   "text": "Elspeth MacInnes stands at the front door of her inn with her shawl pulled close"
+  },
+  {
+   "beat": 1,
+   "a": 117.44,
+   "b": 144.29,
+   "text": "It started a little after noon. Just a few flakes at first, drifting down out of"
+  },
+  {
+   "beat": 1,
+   "a": 147.89,
+   "b": 181.47,
+   "text": "The inn is a long, low house with thick white walls and small deep windows, and "
+  },
+  {
+   "beat": 1,
+   "a": 183.07,
+   "b": 204.64,
+   "text": "On a clear day, it stands over the inn like a pyramid of grey rock. Tonight, it "
+  },
+  {
+   "beat": 1,
+   "a": 206.24,
+   "b": 241.92,
+   "text": "In front of the inn, the land opens out, flat and wide and empty, for miles and "
+  },
+  {
+   "beat": 1,
+   "a": 245.52,
+   "b": 259.77,
+   "text": "Elspeth has kept this inn for thirty years. She came here as a young bride, and "
+  },
+  {
+   "beat": 1,
+   "a": 261.37,
+   "b": 287.97,
+   "text": "She knows every mood of the moor. She knows the wind that comes before rain, and"
+  },
+  {
+   "beat": 1,
+   "a": 291.57,
+   "b": 326.15,
+   "text": "The old road runs right past her door. Soldiers built it, a long time ago, in th"
+  },
+  {
+   "beat": 1,
+   "a": 327.75,
+   "b": 354.6,
+   "text": "Drovers have walked it, and pedlars, and carts, and coaches. And for a hundred y"
+  },
+  {
+   "beat": 1,
+   "a": 358.2,
+   "b": 383.47,
+   "text": "Elspeth looks along the road now. She can follow it for a little way, a faint gr"
+  },
+  {
+   "beat": 1,
+   "a": 385.07,
+   "b": 407.25,
+   "text": "Nobody will come over the moor tonight, and nobody will try. The carters and the"
+  },
+  {
+   "beat": 1,
+   "a": 410.85,
+   "b": 421.2,
+   "text": "She goes back inside and shuts the door, and the quiet of the house closes aroun"
+  },
+  {
+   "beat": 1,
+   "a": 422.8,
+   "b": 441.82,
+   "text": "The passage smells of peat smoke and wax and the cold she has let in. From the k"
+  },
+  {
+   "beat": 1,
+   "a": 443.42,
+   "b": 464.85,
+   "text": "In the front window, there is a lamp. It is an old brass lamp with a tall glass "
+  },
+  {
+   "beat": 1,
+   "a": 466.45,
+   "b": 495.45,
+   "text": "She lifts the chimney and trims the wick with her little scissors, very neatly, "
+  },
+  {
+   "beat": 1,
+   "a": 497.05,
+   "b": 514.02,
+   "text": "The light spreads across the deep windowsill and out through the small square pa"
+  },
+  {
+   "beat": 1,
+   "a": 517.62,
+   "b": 537.75,
+   "text": "It is an old custom on the moor. On a bad night, you set a lamp in the window, a"
+  },
+  {
+   "beat": 1,
+   "a": 539.35,
+   "b": 557.72,
+   "text": "Elspeth doesn't mind that. She likes the lamp for its own sake. She likes knowin"
+  },
+  {
+   "beat": 1,
+   "a": 561.32,
+   "b": 586.37,
+   "text": "Her husband Rob comes through from the back with an armful of peats. He is a big"
+  },
+  {
+   "beat": 1,
+   "a": 587.97,
+   "b": 591.5,
+   "text": "\"Road's away,\" he says."
+  },
+  {
+   "beat": 1,
+   "a": 593.1,
+   "b": 596.95,
+   "text": "\"Road's away,\" she agrees."
+  },
+  {
+   "beat": 1,
+   "a": 598.55,
+   "b": 606.45,
+   "text": "He nods, as if that settles it, and goes to feed the fire."
+  },
+  {
+   "beat": 2,
+   "a": 611.05,
+   "b": 625.15,
+   "text": "The kitchen clock ticks toward half past four. Outside, the blue has deepened, a"
+  },
+  {
+   "beat": 2,
+   "a": 626.75,
+   "b": 636.2,
+   "text": "Elspeth is setting out the bowls for supper, just the two of them, when she hear"
+  },
+  {
+   "beat": 2,
+   "a": 637.8,
+   "b": 662.65,
+   "text": "At first she isn't sure. It is so small a sound, and so far off, that it might b"
+  },
+  {
+   "beat": 2,
+   "a": 664.25,
+   "b": 667.15,
+   "text": "Harness bells."
+  },
+  {
+   "beat": 2,
+   "a": 670.75,
+   "b": 679.45,
+   "text": "She goes to the window and leans close to the glass, beside the lamp."
+  },
+  {
+   "beat": 2,
+   "a": 681.05,
+   "b": 712.77,
+   "text": "Out on the white road, something is moving. A lantern, swinging low. The dark sh"
+  },
+  {
+   "beat": 2,
+   "a": 714.37,
+   "b": 720.65,
+   "text": "\"Rob,\" she calls. \"It's Hugh Fraser's cart.\""
+  },
+  {
+   "beat": 2,
+   "a": 724.25,
+   "b": 765.42,
+   "text": "Everyone on the moor road knows Hugh Fraser. He has driven his cart across Ranno"
+  },
+  {
+   "beat": 2,
+   "a": 767.02,
+   "b": 787.47,
+   "text": "And he has timed it well, as he always does. There is still a little light in th"
+  },
+  {
+   "beat": 2,
+   "a": 791.07,
+   "b": 803.47,
+   "text": "Rob pulls on his coat and goes out with the stable lantern, and Elspeth opens th"
+  },
+  {
+   "beat": 2,
+   "a": 805.07,
+   "b": 845.02,
+   "text": "The cart comes creaking into the yard and stops, and the pony stands there in th"
+  },
+  {
+   "beat": 2,
+   "a": 846.62,
+   "b": 858.77,
+   "text": "Rob takes her bridle and says something low and kind to her, and she leans her n"
+  },
+  {
+   "beat": 2,
+   "a": 862.37,
+   "b": 884.8,
+   "text": "Old Hugh climbs down first, slowly, the way a man does when he has been sitting "
+  },
+  {
+   "beat": 2,
+   "a": 886.4,
+   "b": 893.27,
+   "text": "\"Elspeth,\" he says, and he smiles. \"I saw your light.\""
+  },
+  {
+   "beat": 2,
+   "a": 894.87,
+   "b": 898.8,
+   "text": "\"I thought you might,\" she says."
+  },
+  {
+   "beat": 2,
+   "a": 900.4,
+   "b": 928.35,
+   "text": "Then he turns and lifts down a bundle of plaid from the seat, and the bundle tur"
+  },
+  {
+   "beat": 2,
+   "a": 929.95,
+   "b": 939.32,
+   "text": "\"My grandson,\" says Hugh. \"Alasdair. He has been asleep since Loch Tulla.\""
+  },
+  {
+   "beat": 2,
+   "a": 940.92,
+   "b": 946.1,
+   "text": "\"I have not,\" says Alasdair, and yawns."
+  },
+  {
+   "beat": 2,
+   "a": 949.7,
+   "b": 979.8,
+   "text": "The third traveller is a young woman, perhaps twenty years old, in a dark travel"
+  },
+  {
+   "beat": 2,
+   "a": 981.4,
+   "b": 1000.47,
+   "text": "\"This is Miss Grant,\" says Hugh. \"Miss [Catriona](/k\u0259t\u0279\u02c8i\u0259n\u0259/) Grant. She came u"
+  },
+  {
+   "beat": 2,
+   "a": 1002.07,
+   "b": 1011.85,
+   "text": "\"You're very welcome,\" says Elspeth. \"Come in, come in, all of you, out of the c"
+  },
+  {
+   "beat": 2,
+   "a": 1015.45,
+   "b": 1048.27,
+   "text": "Rob leads Morag around to the stable, where there is clean straw waiting and a m"
+  },
+  {
+   "beat": 2,
+   "a": 1049.87,
+   "b": 1064.75,
+   "text": "The three travellers crowd into the narrow passage, and Elspeth closes the door "
+  },
+  {
+   "beat": 2,
+   "a": 1066.35,
+   "b": 1110.82,
+   "text": "There is a great shaking of coats and stamping of boots. Snow falls from shoulde"
+  },
+  {
+   "beat": 2,
+   "a": 1114.42,
+   "b": 1128.55,
+   "text": "\"The train was so warm,\" says Miss Grant, a little shyly. \"I didn't think it wou"
+  },
+  {
+   "beat": 2,
+   "a": 1130.15,
+   "b": 1142.15,
+   "text": "\"It always is,\" says Elspeth. \"The moor sees to that. But you're here now. That'"
+  },
+  {
+   "beat": 2,
+   "a": 1143.75,
+   "b": 1165.52,
+   "text": "She gathers up the wet coats, one after another, until her arms are full of damp"
+  },
+  {
+   "beat": 2,
+   "a": 1167.12,
+   "b": 1174.65,
+   "text": "\"Through to the kitchen,\" she says. \"All of you. The fire's lit.\""
+  },
+  {
+   "beat": 3,
+   "a": 1179.25,
+   "b": 1196.32,
+   "text": "The kitchen is the heart of the inn. It is a long, low room with a flagstone flo"
+  },
+  {
+   "beat": 3,
+   "a": 1197.92,
+   "b": 1240.02,
+   "text": "The fire is peat. Not wood, and not coal, but squares of dark earth cut from the"
+  },
+  {
+   "beat": 3,
+   "a": 1241.62,
+   "b": 1259.17,
+   "text": "In this part of the world, people say that a good peat fire need never go out. E"
+  },
+  {
+   "beat": 3,
+   "a": 1262.77,
+   "b": 1290.29,
+   "text": "Over the fire hangs the swee. That is an iron arm fixed into the side of the hea"
+  },
+  {
+   "beat": 3,
+   "a": 1291.89,
+   "b": 1304.34,
+   "text": "The kettle is simmering. It makes a small, contented sound, halfway between a wh"
+  },
+  {
+   "beat": 3,
+   "a": 1307.94,
+   "b": 1348.19,
+   "text": "Above the hearth, high up near the rafters, there is a wooden rack on a pulley. "
+  },
+  {
+   "beat": 3,
+   "a": 1349.79,
+   "b": 1374.79,
+   "text": "In a little while, the coats begin to steam. The whole kitchen fills with the sm"
+  },
+  {
+   "beat": 3,
+   "a": 1378.39,
+   "b": 1405.74,
+   "text": "Hugh settles into the wooden settle by the fire, with his long legs stretched ou"
+  },
+  {
+   "beat": 3,
+   "a": 1407.34,
+   "b": 1412.39,
+   "text": "\"Now then,\" says Elspeth. \"Supper.\""
+  },
+  {
+   "beat": 3,
+   "a": 1415.99,
+   "b": 1447.72,
+   "text": "She swings the swee out from the fire and lifts the lid of the big pot, and a cl"
+  },
+  {
+   "beat": 3,
+   "a": 1449.32,
+   "b": 1458.17,
+   "text": "She ladles it into wide bowls and hands them round with horn spoons."
+  },
+  {
+   "beat": 3,
+   "a": 1459.77,
+   "b": 1496.72,
+   "text": "Then she sets the girdle over the fire. That is a flat round plate of iron with "
+  },
+  {
+   "beat": 3,
+   "a": 1498.32,
+   "b": 1516.79,
+   "text": "She turns them with a little wooden spatula, one at a time, without hurrying. Wh"
+  },
+  {
+   "beat": 3,
+   "a": 1520.39,
+   "b": 1549.12,
+   "text": "Then the tea. She warms the brown teapot with a splash from the kettle, swirls i"
+  },
+  {
+   "beat": 3,
+   "a": 1550.72,
+   "b": 1562.49,
+   "text": "When she pours it out at last, it is dark and strong, and the steam curls up fro"
+  },
+  {
+   "beat": 3,
+   "a": 1566.09,
+   "b": 1586.69,
+   "text": "For a while, nobody says very much at all. There is only the sound of spoons, an"
+  },
+  {
+   "beat": 3,
+   "a": 1588.29,
+   "b": 1602.77,
+   "text": "\"That,\" says Hugh at last, setting down his bowl, \"is the best broth on the moor"
+  },
+  {
+   "beat": 3,
+   "a": 1604.37,
+   "b": 1609.67,
+   "text": "\"You say that every time,\" says Elspeth."
+  },
+  {
+   "beat": 3,
+   "a": 1611.27,
+   "b": 1615.94,
+   "text": "\"It's true every time,\" says Hugh."
+  },
+  {
+   "beat": 3,
+   "a": 1619.54,
+   "b": 1642.14,
+   "text": "Miss Grant has a little colour in her face again. She holds her teacup in both h"
+  },
+  {
+   "beat": 3,
+   "a": 1643.74,
+   "b": 1651.32,
+   "text": "\"It's like a picture,\" she says softly. \"A picture in a book.\""
+  },
+  {
+   "beat": 3,
+   "a": 1652.92,
+   "b": 1659.29,
+   "text": "Elspeth smiles. She has always thought so too."
+  },
+  {
+   "beat": 3,
+   "a": 1662.89,
+   "b": 1688.99,
+   "text": "Alasdair has eaten two bowls of broth and four quarters of oatcake, and now he i"
+  },
+  {
+   "beat": 3,
+   "a": 1690.59,
+   "b": 1704.79,
+   "text": "Hugh doesn't move. He just lets the boy lean on him, and he looks into the fire,"
+  },
+  {
+   "beat": 3,
+   "a": 1706.39,
+   "b": 1716.79,
+   "text": "After a while, Alasdair's breathing grows slow and even, and he is fast asleep."
+  },
+  {
+   "beat": 4,
+   "a": 1721.39,
+   "b": 1729.57,
+   "text": "While the travellers sit by the fire, Elspeth goes to make up the beds."
+  },
+  {
+   "beat": 4,
+   "a": 1731.17,
+   "b": 1764.34,
+   "text": "The inn has box beds, the old Highland kind. They are built right into the walls"
+  },
+  {
+   "beat": 4,
+   "a": 1765.94,
+   "b": 1799.89,
+   "text": "The insides are lined with paper, to keep out the draughts. Some of the paper is"
+  },
+  {
+   "beat": 4,
+   "a": 1803.49,
+   "b": 1825.47,
+   "text": "There are two box beds in the kitchen, on either side of the chimney, where the "
+  },
+  {
+   "beat": 4,
+   "a": 1827.07,
+   "b": 1854.99,
+   "text": "The sheets are linen, washed and dried on the heather in the summer, and folded "
+  },
+  {
+   "beat": 4,
+   "a": 1856.59,
+   "b": 1873.52,
+   "text": "She tucks the sheets in tight, and lays the blankets over them, and plumps the p"
+  },
+  {
+   "beat": 4,
+   "a": 1877.12,
+   "b": 1907.79,
+   "text": "Then the stone bottles. She has had them warming on the hearth all evening, and "
+  },
+  {
+   "beat": 4,
+   "a": 1911.39,
+   "b": 1918.22,
+   "text": "Alasdair wakes up, just enough to see what she is doing."
+  },
+  {
+   "beat": 4,
+   "a": 1919.82,
+   "b": 1926.77,
+   "text": "\"Is that one mine?\" he says. \"The one by the chimney?\""
+  },
+  {
+   "beat": 4,
+   "a": 1928.37,
+   "b": 1932.49,
+   "text": "\"If you'd like it,\" says Elspeth."
+  },
+  {
+   "beat": 4,
+   "a": 1934.09,
+   "b": 1960.39,
+   "text": "He would like it very much. He climbs up into the box bed in his shirt, and wrig"
+  },
+  {
+   "beat": 4,
+   "a": 1961.99,
+   "b": 1989.94,
+   "text": "Elspeth draws the curtain halfway across. It is a heavy red and green check, fad"
+  },
+  {
+   "beat": 4,
+   "a": 1991.54,
+   "b": 1995.92,
+   "text": "\"Goodnight, Alasdair,\" she says."
+  },
+  {
+   "beat": 4,
+   "a": 1997.52,
+   "b": 2001.44,
+   "text": "But he is already asleep again."
+  },
+  {
+   "beat": 4,
+   "a": 2005.04,
+   "b": 2027.49,
+   "text": "Hugh will have the other box bed, on the far side of the chimney. He has slept i"
+  },
+  {
+   "beat": 4,
+   "a": 2031.09,
+   "b": 2040.47,
+   "text": "For Miss Grant, Elspeth takes a candle and goes up the narrow wooden stair."
+  },
+  {
+   "beat": 4,
+   "a": 2042.07,
+   "b": 2079.97,
+   "text": "At the top, under the slope of the roof, is a little room with a small window se"
+  },
+  {
+   "beat": 4,
+   "a": 2081.57,
+   "b": 2102.12,
+   "text": "Elspeth makes up the bed with the lavender sheets, and two stone bottles instead"
+  },
+  {
+   "beat": 4,
+   "a": 2103.72,
+   "b": 2130.87,
+   "text": "It is a patchwork quilt, made of a great many small squares. Some are tartan, an"
+  },
+  {
+   "beat": 4,
+   "a": 2132.47,
+   "b": 2142.92,
+   "text": "She lays it over the blankets, and smooths it flat, and folds the corner back, r"
+  },
+  {
+   "beat": 4,
+   "a": 2146.52,
+   "b": 2170.94,
+   "text": "She stands for a moment by the little window. Outside, the snow is still falling"
+  },
+  {
+   "beat": 4,
+   "a": 2172.54,
+   "b": 2179.94,
+   "text": "She sets the candle on the chair, and goes back down the stair."
+  },
+  {
+   "beat": 5,
+   "a": 2184.54,
+   "b": 2215.89,
+   "text": "Back in the kitchen, Hugh has filled his pipe, and Miss Grant has taken off her "
+  },
+  {
+   "beat": 5,
+   "a": 2217.49,
+   "b": 2227.52,
+   "text": "Elspeth pours more tea, and sits down at last in her own chair, with her knittin"
+  },
+  {
+   "beat": 5,
+   "a": 2231.12,
+   "b": 2237.62,
+   "text": "\"So you came up on the new line,\" says Rob to Miss Grant."
+  },
+  {
+   "beat": 5,
+   "a": 2239.22,
+   "b": 2258.82,
+   "text": "\"I did,\" she says. \"All the way from Glasgow. I've never seen anything like it. "
+  },
+  {
+   "beat": 5,
+   "a": 2260.42,
+   "b": 2277.47,
+   "text": "\"It does,\" says Hugh. He takes his pipe from his mouth and looks at it thoughtfu"
+  },
+  {
+   "beat": 5,
+   "a": 2279.07,
+   "b": 2282.72,
+   "text": "Miss Grant shakes her head."
+  },
+  {
+   "beat": 5,
+   "a": 2286.32,
+   "b": 2312.44,
+   "text": "\"Nothing,\" says Hugh. \"That's what. There's no bottom to Rannoch Moor. It is bog"
+  },
+  {
+   "beat": 5,
+   "a": 2314.04,
+   "b": 2319.32,
+   "text": "\"Then how does it stand?\" says Miss Grant."
+  },
+  {
+   "beat": 5,
+   "a": 2320.92,
+   "b": 2324.37,
+   "text": "\"It floats,\" says Hugh."
+  },
+  {
+   "beat": 5,
+   "a": 2325.97,
+   "b": 2337.02,
+   "text": "He says it with great satisfaction, as a man does who has been waiting all eveni"
+  },
+  {
+   "beat": 5,
+   "a": 2340.62,
+   "b": 2379.42,
+   "text": "\"They laid down a great mattress,\" he says. \"Tree roots and brushwood, thousands"
+  },
+  {
+   "beat": 5,
+   "a": 2381.02,
+   "b": 2391.32,
+   "text": "Miss Grant looks at him to see if he's teasing her. He isn't. It is perfectly tr"
+  },
+  {
+   "beat": 5,
+   "a": 2392.92,
+   "b": 2399.84,
+   "text": "\"I came across on that,\" she says. \"This afternoon.\""
+  },
+  {
+   "beat": 5,
+   "a": 2401.44,
+   "b": 2409.29,
+   "text": "\"You did,\" says Hugh. \"And very smooth it was, I expect.\""
+  },
+  {
+   "beat": 5,
+   "a": 2410.89,
+   "b": 2415.47,
+   "text": "\"It was,\" she admits, and laughs."
+  },
+  {
+   "beat": 5,
+   "a": 2419.07,
+   "b": 2453.04,
+   "text": "The railway opened last August, on the seventh day of the month. There were flag"
+  },
+  {
+   "beat": 5,
+   "a": 2454.64,
+   "b": 2476.49,
+   "text": "So this is the railway's very first winter. Elspeth thinks about the little trai"
+  },
+  {
+   "beat": 5,
+   "a": 2480.09,
+   "b": 2503.54,
+   "text": "\"I'm a little bit frightened of the school,\" says Miss Grant suddenly, looking i"
+  },
+  {
+   "beat": 5,
+   "a": 2505.14,
+   "b": 2509.07,
+   "text": "Elspeth puts down her knitting."
+  },
+  {
+   "beat": 5,
+   "a": 2510.67,
+   "b": 2532.57,
+   "text": "\"They'll like you,\" she says. \"I know the children in the glen. They're good chi"
+  },
+  {
+   "beat": 5,
+   "a": 2534.17,
+   "b": 2537.94,
+   "text": "\"A little,\" says Miss Grant."
+  },
+  {
+   "beat": 5,
+   "a": 2539.54,
+   "b": 2554.32,
+   "text": "\"Then you'll do very well,\" says Elspeth. \"And if you're ever lonely, it's only "
+  },
+  {
+   "beat": 5,
+   "a": 2555.92,
+   "b": 2571.87,
+   "text": "Miss Grant smiles, and her shoulders come down, and she looks a little less like"
+  },
+  {
+   "beat": 5,
+   "a": 2575.47,
+   "b": 2600.57,
+   "text": "Christmas has come and gone, very quietly, as it does in the Highlands. Here, it"
+  },
+  {
+   "beat": 5,
+   "a": 2602.17,
+   "b": 2609.54,
+   "text": "\"We had a good Hogmanay,\" says Rob. \"Didn't we, Elspeth.\""
+  },
+  {
+   "beat": 5,
+   "a": 2611.14,
+   "b": 2617.57,
+   "text": "\"We did,\" she says, and she smiles at the memory."
+  },
+  {
+   "beat": 5,
+   "a": 2621.17,
+   "b": 2647.89,
+   "text": "On Hogmanay, everyone cleans the house from top to bottom, so the new year comes"
+  },
+  {
+   "beat": 5,
+   "a": 2649.49,
+   "b": 2674.14,
+   "text": "The first foot brings luck for the whole year. And they should never come empty "
+  },
+  {
+   "beat": 5,
+   "a": 2677.74,
+   "b": 2706.62,
+   "text": "This year, the first foot was the shepherd from up the glen. A tall, dark young "
+  },
+  {
+   "beat": 5,
+   "a": 2708.22,
+   "b": 2728.67,
+   "text": "He put the peat on the fire, and gave the shortbread to Elspeth, and wished them"
+  },
+  {
+   "beat": 5,
+   "a": 2730.27,
+   "b": 2738.47,
+   "text": "\"That's a lucky house, then,\" says Hugh. \"With a first foot like that.\""
+  },
+  {
+   "beat": 5,
+   "a": 2740.07,
+   "b": 2748.37,
+   "text": "\"It is,\" says Elspeth. \"It's a lucky house. It always has been.\""
+  },
+  {
+   "beat": 6,
+   "a": 2752.97,
+   "b": 2761.72,
+   "text": "The clock on the wall strikes ten, slowly, one note after another."
+  },
+  {
+   "beat": 6,
+   "a": 2764.12,
+   "b": 2776.69,
+   "text": "Miss Grant is trying not to yawn, and failing. Hugh has let his pipe go out, and"
+  },
+  {
+   "beat": 6,
+   "a": 2779.09,
+   "b": 2787.44,
+   "text": "\"Bed,\" says Elspeth, gently. \"All of you. It's been a long day.\""
+  },
+  {
+   "beat": 6,
+   "a": 2791.84,
+   "b": 2820.02,
+   "text": "Rob goes up first. He always does. He says goodnight to everyone, and puts anoth"
+  },
+  {
+   "beat": 6,
+   "a": 2824.42,
+   "b": 2834.99,
+   "text": "Miss Grant stands up, and hesitates, and then she says, \"Thank you. For all of i"
+  },
+  {
+   "beat": 6,
+   "a": 2837.39,
+   "b": 2847.37,
+   "text": "\"Goodnight, Miss Grant,\" says Elspeth. \"Sleep well. There's a quilt on the bed.\""
+  },
+  {
+   "beat": 6,
+   "a": 2849.77,
+   "b": 2854.32,
+   "text": "\"Catriona,\" she says. \"Please.\""
+  },
+  {
+   "beat": 6,
+   "a": 2856.72,
+   "b": 2861.64,
+   "text": "\"Goodnight, Catriona,\" says Elspeth."
+  },
+  {
+   "beat": 6,
+   "a": 2864.04,
+   "b": 2881.44,
+   "text": "And the young teacher goes up the narrow stair to the little room under the roof"
+  },
+  {
+   "beat": 6,
+   "a": 2886.84,
+   "b": 2906.22,
+   "text": "Hugh is the last. He knocks out his pipe on the hearthstone and looks in at the "
+  },
+  {
+   "beat": 6,
+   "a": 2908.62,
+   "b": 2914.39,
+   "text": "He tucks the arm back in, very gently."
+  },
+  {
+   "beat": 6,
+   "a": 2916.79,
+   "b": 2933.07,
+   "text": "Then he climbs into his own box bed on the other side, and draws the curtain, an"
+  },
+  {
+   "beat": 6,
+   "a": 2935.47,
+   "b": 2939.27,
+   "text": "\"Goodnight, Hugh,\" she says."
+  },
+  {
+   "beat": 6,
+   "a": 2944.67,
+   "b": 2948.62,
+   "text": "And then the kitchen is quiet."
+  },
+  {
+   "beat": 6,
+   "a": 2954.02,
+   "b": 2971.64,
+   "text": "Elspeth does her rounds. She has done them every night for thirty years, and she"
+  },
+  {
+   "beat": 6,
+   "a": 2974.04,
+   "b": 3015.04,
+   "text": "First, the fire. She takes the little shovel and draws the hot ashes up over the"
+  },
+  {
+   "beat": 6,
+   "a": 3020.44,
+   "b": 3050.87,
+   "text": "Then the porridge. She puts the oatmeal to soak in the pot, with water and a pin"
+  },
+  {
+   "beat": 6,
+   "a": 3056.27,
+   "b": 3068.57,
+   "text": "Then she puts on her shawl, and takes the stable lantern, and goes out through t"
+  },
+  {
+   "beat": 6,
+   "a": 3070.97,
+   "b": 3087.44,
+   "text": "It is very still out here. The snow is coming down softly, straight down, in big"
+  },
+  {
+   "beat": 6,
+   "a": 3089.84,
+   "b": 3123.84,
+   "text": "In the stable, it is warm and dim. The cow is lying down in her stall, chewing s"
+  },
+  {
+   "beat": 6,
+   "a": 3126.24,
+   "b": 3135.77,
+   "text": "She lifts her head when the lantern comes in, and blows softly through her nose."
+  },
+  {
+   "beat": 6,
+   "a": 3138.17,
+   "b": 3142.69,
+   "text": "\"Goodnight, lass,\" says Elspeth."
+  },
+  {
+   "beat": 6,
+   "a": 3148.09,
+   "b": 3157.59,
+   "text": "She comes back in, and shakes the snow from her shawl, and locks the back door."
+  },
+  {
+   "beat": 6,
+   "a": 3159.99,
+   "b": 3167.19,
+   "text": "Then she goes through to the front of the house, to look at the lamp."
+  },
+  {
+   "beat": 6,
+   "a": 3169.59,
+   "b": 3188.82,
+   "text": "It is still burning. The flame stands up tall and clear inside the glass. She tu"
+  },
+  {
+   "beat": 6,
+   "a": 3191.22,
+   "b": 3198.62,
+   "text": "She leaves it there in the window, shining out over the snow."
+  },
+  {
+   "beat": 7,
+   "a": 3205.02,
+   "b": 3212.82,
+   "text": "Elspeth sits down in her chair by the fire, just for a minute."
+  },
+  {
+   "beat": 7,
+   "a": 3218.22,
+   "b": 3233.87,
+   "text": "The kitchen is dark now, except for the soft red glow under the ashes, and a lit"
+  },
+  {
+   "beat": 7,
+   "a": 3236.27,
+   "b": 3246.42,
+   "text": "The coats are dry on the rack overhead. The kettle is quiet. The clock ticks."
+  },
+  {
+   "beat": 7,
+   "a": 3252.82,
+   "b": 3260.77,
+   "text": "She thinks about the morning, a little. Not much. Just enough."
+  },
+  {
+   "beat": 7,
+   "a": 3263.17,
+   "b": 3281.99,
+   "text": "In the morning, the snow will have stopped. The sky will be clear and pale, and "
+  },
+  {
+   "beat": 7,
+   "a": 3284.39,
+   "b": 3308.62,
+   "text": "Rob will be out early with the shovel, clearing a path to the stable. Hugh will "
+  },
+  {
+   "beat": 7,
+   "a": 3314.02,
+   "b": 3344.82,
+   "text": "Alasdair will want to stay. Catriona will wrap the patchwork quilt around her sh"
+  },
+  {
+   "beat": 7,
+   "a": 3351.22,
+   "b": 3357.84,
+   "text": "But that is the morning. It's a long way off yet."
+  },
+  {
+   "beat": 7,
+   "a": 3363.24,
+   "b": 3374.92,
+   "text": "For now, there is only the fire, and the dark, and the soft weight of the shawl "
+  },
+  {
+   "beat": 7,
+   "a": 3381.32,
+   "b": 3387.27,
+   "text": "She lets her eyes close. Just for a minute."
+  },
+  {
+   "beat": 7,
+   "a": 3393.67,
+   "b": 3399.34,
+   "text": "Outside, the snow is falling over everything."
+  },
+  {
+   "beat": 7,
+   "a": 3404.74,
+   "b": 3420.79,
+   "text": "It falls on the inn, on the thick white walls and the deep windowsills. It falls"
+  },
+  {
+   "beat": 7,
+   "a": 3427.19,
+   "b": 3440.52,
+   "text": "It falls on the old road, the soldiers' road, under its white blanket, all the w"
+  },
+  {
+   "beat": 7,
+   "a": 3446.92,
+   "b": 3461.09,
+   "text": "It falls on the moor. On the heather and the lochans and the bog, for miles and "
+  },
+  {
+   "beat": 7,
+   "a": 3467.49,
+   "b": 3486.54,
+   "text": "It falls on the new railway, floating on its raft of roots and brushwood. On the"
+  },
+  {
+   "beat": 7,
+   "a": 3493.94,
+   "b": 3514.12,
+   "text": "And it falls on the Buachaille. On the great shoulders of the mountain, and its "
+  },
+  {
+   "beat": 7,
+   "a": 3521.52,
+   "b": 3528.49,
+   "text": "In the box bed by the chimney, Alasdair is sleeping."
+  },
+  {
+   "beat": 7,
+   "a": 3534.89,
+   "b": 3544.29,
+   "text": "Across the hearth, Hugh is sleeping, with his hands folded on the blanket."
+  },
+  {
+   "beat": 7,
+   "a": 3550.69,
+   "b": 3560.19,
+   "text": "Up under the roof, Catriona is sleeping, warm under the patchwork quilt."
+  },
+  {
+   "beat": 7,
+   "a": 3566.59,
+   "b": 3573.59,
+   "text": "And in the stable, Morag is sleeping, with her head low."
+  },
+  {
+   "beat": 7,
+   "a": 3580.99,
+   "b": 3585.09,
+   "text": "Elspeth listens to the house."
+  },
+  {
+   "beat": 7,
+   "a": 3591.49,
+   "b": 3603.74,
+   "text": "The little sounds. The tick of the clock. The soft settling of the fire. The hus"
+  },
+  {
+   "beat": 7,
+   "a": 3611.14,
+   "b": 3614.42,
+   "text": "Everything is done."
+  },
+  {
+   "beat": 7,
+   "a": 3620.82,
+   "b": 3624.92,
+   "text": "There is nothing more to do tonight."
+  },
+  {
+   "beat": 7,
+   "a": 3632.32,
+   "b": 3639.07,
+   "text": "The road is gone under the snow, and it doesn't matter."
+  },
+  {
+   "beat": 7,
+   "a": 3645.47,
+   "b": 3650.74,
+   "text": "Everyone who needed to be here is here."
+  },
+  {
+   "beat": 7,
+   "a": 3658.14,
+   "b": 3661.97,
+   "text": "The lamp burns in the window."
+  },
+  {
+   "beat": 7,
+   "a": 3669.37,
+   "b": 3674.02,
+   "text": "The fire sleeps under its ashes."
+  },
+  {
+   "beat": 7,
+   "a": 3682.42,
+   "b": 3684.92,
+   "text": "Rest now."
+  },
+  {
+   "beat": 7,
+   "a": 3692.32,
+   "b": 3694.72,
+   "text": "[Oidhche mhath](/\u02c8i\u03c7\u0259 v\u02c8\u0251/)."
+  },
+  {
+   "beat": 7,
+   "a": 3701.12,
+   "b": 3703.47,
+   "text": "Goodnight."
+  }
+ ]
+}
