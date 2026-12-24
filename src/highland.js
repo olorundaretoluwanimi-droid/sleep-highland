@@ -159,9 +159,10 @@ export function moor(E) {
     yard: [[-.07, -.05, .27, -.07, -.058, -.1], [-.07, -.052, .24, -.07, -.06, -.1]],
     rail: [[-.24, -.02, .3, -.24, -.03, -.125], [-.2, -.022, .27, -.2, -.031, -.125]],
     night: [[0, .012, .5, 0, -.006, -.1], [0, .012, .5, 0, -.006, -.1]],
+    thumb: [[.0, .028, .42, .0, .03, -.1], [.0, .028, .42, .0, .03, -.1]],
   };
-  const showCart = view === 'cart' || view === 'yard'; cart.visible = plaids.visible = showCart; lantern.visible = showCart;
-  train.visible = puff.visible = view === 'rail';
+  const showCart = view === 'cart' || view === 'yard' || view === 'thumb'; cart.visible = plaids.visible = showCart; lantern.visible = showCart;
+  train.visible = puff.visible = view === 'rail' || view === 'thumb';
   return {
     S,
     update(t) {
@@ -172,9 +173,9 @@ export function moor(E) {
       const r = E.roadTo != null ? lerp(E.road ?? 1, E.roadTo, ss(seg(w, .1, .9))) : (E.road ?? 0); mixTint(road, '#5a6490', '#9ca8d0', 1 - r); road.visible = r > .01;
       cloud.position.x = loop ? .01 * per(t, 1) : .015 * Math.sin(t * .01);
       smoke.forEach((m, i) => { const p = (t / 12 + i / 2) % 1; m.position.set((i ? IX + IW - .014 : IX + .014) + .006 * p, GY + IH + IR + .03 + .036 * p, -.1095); tint(m, '#7a86b4', Math.sin(Math.PI * p) * .45); });
-      if (showCart) { const cx = view === 'cart' ? lerp(-.3, -.15, w) : -.105, bob = view === 'cart' ? .0006 * Math.abs(Math.sin(t * 3.1)) : 0; cart.position.set(cx, GY - .004 + .032 + bob, -.104); plaids.position.set(cx, GY - .004 + .032 + bob, -.1035);
+      if (showCart) { const cx = view === 'cart' ? lerp(-.3, -.15, w) : view === 'thumb' ? -.17 : -.105, bob = view === 'cart' ? .0006 * Math.abs(Math.sin(t * 3.1)) : 0; cart.position.set(cx, GY - .004 + .032 + bob, -.104); plaids.position.set(cx, GY - .004 + .032 + bob, -.1035);
         lantern.position.set(cx - .026, GY - .004 + .032 + .024 + bob, -.103); glowMat(cart).value = flick(t + 7); lantern.userData.set(.3 * flick(t + 7)); }
-      if (view === 'rail') { const xh = lerp(-.12, -.36, w); train.position.x = xh; puff.position.set(xh + .025 + .004 * ((t / 3) % 1), -.022 + .004 * ((t / 3) % 1), -.1284); tint(puff, '#8a94c0', .5 * Math.sin(Math.PI * ((t / 3) % 1))); glowMat(train).value = 1; }
+      if (view === 'rail' || view === 'thumb') { const xh = view === 'thumb' ? .19 : lerp(-.12, -.36, w); train.position.x = xh; puff.position.set(xh + .025 + .004 * ((t / 3) % 1), -.022 + .004 * ((t / 3) % 1), -.1284); tint(puff, '#8a94c0', .5 * Math.sin(Math.PI * ((t / 3) % 1))); glowMat(train).value = 1; }
       snows.forEach(s => s.set(t, E.snow ?? .7));
       this._f = cam(V, view, k, t, S, loop); this._e = .82 + .26 * dusk;
     },
@@ -285,7 +286,7 @@ export function kitchen(E) {
   const wframe = S.add(sheet({ U, w: .06, h: .07, x: WX, y: .025, z: -.117, trans: .05, ppm: 8000, draw: x => { x.strokeStyle = PAPER; x.lineWidth = .003; x.strokeRect(-.02, -.025, .04, .05); x.lineWidth = .0015; x.beginPath(); x.moveTo(0, -.025); x.lineTo(0, .025); x.moveTo(-.02, 0); x.lineTo(.02, 0); x.stroke(); x.fillStyle = PAPER; x.fillRect(-.026, -.03, .052, .005); } }));
   // furniture and people
   const settle = S.add(sheet({ U, w: .12, h: .12, x: .1, y: -.1, z: -.094, trans: .08, ppm: 7000, draw: x => { x.fillStyle = PAPER; x.fillRect(.03, -.04, .008, .1); x.fillRect(-.05, -.012, .088, .006); x.fillRect(-.05, -.04, .005, .03); x.fillRect(.0, -.04, .005, .03); x.fillRect(-.052, -.012, .005, .03); } }));
-  const who = E.who || 'empty';
+  const who0 = E.who || 'empty', who = who0 === 'thumb' ? 'sup' : who0;
   const hugh = S.add(sheet({ U, w: .1, h: .14, x: .1, y: -.1, z: -.0925, trans: .02, ppm: 8000, draw: x => folk(x, .0, -.036, .105, { who: 'hugh', pose: 'sit', arm: who === 'talk' ? 'pipe' : who === 'sup' ? 'cup' : 0 }) }));
   const boy = S.add(sheet({ U, w: .1, h: .14, x: .128, y: -.1, z: -.0928, trans: .02, ppm: 8000, draw: x => folk(x, .0, -.0255, .075, { who: 'boy', pose: 'sit', tilt: who === 'sleepy' ? -.5 : 0 }) }));
   const stool = S.add(sheet({ U, w: .05, h: .04, x: -.065, y: -.13, z: -.09, trans: .08, ppm: 9000, draw: x => { x.fillStyle = PAPER; x.fillRect(-.012, .002, .024, .004); x.fillRect(-.01, -.012, .003, .014); x.fillRect(.007, -.012, .003, .014); } }));
@@ -301,7 +302,7 @@ export function kitchen(E) {
   cakes.material.color.setScalar(.8); bedIn.material.color.setScalar(.6); tint(head, '#1a120c'); blanket.material.color.setScalar(.75); tint(beds, '#4a3220'); curt.forEach(c => c.material.color.setScalar(.72)); tint(rack, '#2a1c12'); coats.material.color.setScalar(.72);
   tint(rafters, '#1a120a'); tint(clock, '#3a2416'); clock.material.color.setScalar(.7); tint(pend, '#8a6a3a'); tint(wframe, '#d8d0c0'); tint(settle, '#3a2416'); tint(bench, '#3a2416'); tint(stool, '#3a2416'); tint(chair, '#3a2416');
   [hugh, boy, cat, els, rob].forEach(m => tint(m, '#120a08')); tint(floor, '#5a4434'); tint(front, '#0a0604');
-  hugh.visible = ['sup', 'sleepy', 'talk'].includes(who); boy.visible = who === 'sup' || who === 'sleepy'; cat.visible = who === 'sup' || who === 'talk' || who === 'sleepy'; stool.visible = true;
+  hugh.visible = ['sup', 'sleepy', 'talk'].includes(who); boy.visible = (who === 'sup' && who0 !== 'thumb') || who === 'sleepy'; cat.visible = who === 'sup' || who === 'talk' || who === 'sleepy'; stool.visible = true;
   els.visible = who !== 'empty' && who !== 'sleepy' && E.view !== 'bed'; rob.visible = bench.visible = who === 'talk'; chair.visible = true;
   coats.visible = !!E.coats; head.visible = E.bedL === 'boy'; blanket.visible = E.bedL === 'boy';
   const cL = E.bedL === 'boy' ? .5 : E.bedL === 'open' ? 0 : .5, cR = E.bedR === 'shut' ? 1 : .15;
@@ -313,6 +314,7 @@ export function kitchen(E) {
     settle: [[.105, -.076, .28, .105, -.086, -.093], [.11, -.079, .24, .11, -.087, -.093]],
     bed: [[BL, -.078, .23, BL, -.087, -.116], [BL, -.08, .19, BL, -.089, -.116]],
     chair: [[-.085, -.074, .3, -.075, -.086, -.1], [-.09, -.077, .26, -.08, -.088, -.1]],
+    thumb: [[0, -.03, .42, 0, -.046, -.1], [0, -.03, .42, 0, -.046, -.1]],
   };
   return {
     S,

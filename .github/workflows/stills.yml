@@ -30,7 +30,7 @@ jobs:
           cd "$LIB"; t0=$(date +%s)
           pip install -q imageio-ffmpeg && sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as m; print(m.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
           mkdir -p "$GITHUB_WORKSPACE/stills"
-          for t in ${{ inputs.times }}; do node "$GITHUB_WORKSPACE/film/tools/render_range.mjs" $t $((t+1)) --fps 1 --workers 1 --out "$GITHUB_WORKSPACE/s.mp4" 2>&1 | tail -1; ffmpeg -v error -y -i "$GITHUB_WORKSPACE/s.mp4" -frames:v 1 -vf scale=${{ inputs.w }}:-2 "$GITHUB_WORKSPACE/stills/t_$t.jpg"; done
+          for t in ${{ inputs.times }}; do node "$GITHUB_WORKSPACE/film/tools/render_range.mjs" $t $((t+1)) --fps 1 --workers 1 --q "${{ inputs.q }}" --out "$GITHUB_WORKSPACE/s.mp4" 2>&1 | tail -1; ffmpeg -v error -y -i "$GITHUB_WORKSPACE/s.mp4" -frames:v 1 -vf scale=${{ inputs.w }}:-2 "$GITHUB_WORKSPACE/stills/t_$t.jpg"; done
           echo "stills took $(( $(date +%s) - t0 )) s for: ${{ inputs.times }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: { name: stills, path: stills, retention-days: 3 }

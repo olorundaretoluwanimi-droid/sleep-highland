@@ -24,8 +24,9 @@ const BEATS = [
 const SHOTS = [];
 BEATS.forEach(([k, ...shots]) => { const a = b[k] - (k ? 3 : b[0]), e = k < 7 ? b[k + 1] - 3 : VE - 20; shots.forEach(([id, st], i) => SHOTS.push({ id, st, start: a + (e - a) * i / shots.length })); });
 SHOTS[SHOTS.length - 1].start = Math.min(SHOTS[SHOTS.length - 1].start, VE - 60);
-const plan = LOOP ? [{ id: 'moor:night', st: { ...NIGHT, loop: 1 }, start: 0, end: 60 }] : SHOTS;
-const DUR = LOOP ? 60 : PIC;
+const TH = { A: ['kitchen:thumb', { who: 'thumb', coats: 'dry', bedL: 'boy', hang: 'kettle' }], B: ['moor:thumb', { dusk: .8, lamp: 1, kit: .6, snow: .6 }] }[Q.get('thumb')];
+const plan = TH ? [{ id: TH[0], st: TH[1], start: 0, end: 10 }] : LOOP ? [{ id: 'moor:night', st: { ...NIGHT, loop: 1 }, start: 0, end: 60 }] : SHOTS;
+const DUR = TH ? 10 : LOOP ? 60 : PIC;
 plan.forEach((s, i) => { s.end = i + 1 < plan.length ? plan[i + 1].start : DUR; });
 window.TIMELINE = plan.map(s => [s.id, +s.start.toFixed(1)]);
 
