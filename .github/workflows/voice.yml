@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: |
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -q kokoro soundfile faster-whisper imageio-ffmpeg
       - name: Intro transcript
         if: inputs.beat == ''
@@ -26,6 +26,6 @@ jobs:
           open('audio/intro.txt','w').write('\n'.join(f'{s.start:.1f}-{s.end:.1f} {s.text.strip()}' for s in segs))
           PY
           cat audio/intro.txt | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: python tools/tts.py ${{ inputs.beat }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: set -o pipefail; python tools/tts.py ${{ inputs.beat }} | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: { name: voice, path: "audio/voice*.wav\naudio/timings*.json\naudio/intro.txt", retention-days: 14, if-no-files-found: warn }
