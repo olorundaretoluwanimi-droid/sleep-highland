@@ -176,7 +176,7 @@ for k in range(2):
     P = 163; n = int(P * SR); g = np.random.default_rng(40 + k); tt2 = np.arange(n) / SR
     hiss = noise_loop(P, lambda x: bp(x, 1400, 5200, 2), 41 + k) * (.85 + .15 * np.sin(TAU * 5 * tt2 / P + k)).astype(np.float32); base = noise_loop(P, lambda x: lp(x, 150, 2), 51 + k)
     tk = np.zeros(n * 3, np.float32); pos = g.integers(0, n * 3, int(P * 3 / 9)); tk[pos] = .4 + .6 * g.random(len(pos)); tk = bp(tk, 900, 3000, 2)[n:2 * n]
-    f = hiss / rms(hiss) * .6 + base / rms(base) * .5 + tk / rms(tk) * .07; fireL.append((f / rms(f)).astype(np.float32))
+    f = hiss / rms(hiss) * .6 + base / rms(base) * .5 + tk / np.max(np.abs(tk)) * .9; fireL.append((f / rms(f)).astype(np.float32))
 kettleL = []   # the kettle on the swee, simmering: a high soft seethe with a slow bubbling flutter
 for k in range(2):
     P = 97; n = int(P * SR); see = noise_loop(P, lambda x: bp(x, 2600, 6800, 2), 61 + k); fl = noise_loop(P, lambda x: lp(x, 9, 2), 71 + k); fl = .55 + .45 * np.tanh(fl / rms(fl))
@@ -218,8 +218,8 @@ b = beats; VE = VEND
 def env(keys):
     ks = np.array([k[0] for k in keys]); vs = np.array([k[1] for k in keys]); return lambda t: np.interp(t, ks, vs)
 OFF = -90
-e_wind = env([(0, -40), (b[1], -42), (b[2] + 60, -41), (b[3], -47), (b[5], -47), (b[6], -45), (b[7], -44), (VE, -42), (VE + 300, -38.5), (TOTAL - 30, -39), (TOTAL, OFF)])
-e_fire = env([(0, OFF), (b[3] - 20, OFF), (b[3] + 10, -46), (b[6], -46), (VE, -46), (VE + 600, -43), (TOTAL - 30, -44), (TOTAL, OFF)])
+e_wind = env([(0, -40), (b[1], -42), (b[2] + 60, -41), (b[3], -47), (b[5], -47), (b[6], -45), (b[7], -44), (VE, -42), (VE + 300, -37.3), (TOTAL - 30, -37.8), (TOTAL, OFF)])
+e_fire = env([(0, OFF), (b[3] - 20, OFF), (b[3] + 10, -46), (b[6], -46), (VE, -46), (VE + 600, -41.8), (TOTAL - 30, -42.8), (TOTAL, OFF)])
 e_kettle = env([(0, OFF), (b[3], OFF), (b[3] + 25, -55), (b[6] - 30, -56), (b[6] + 10, OFF), (TOTAL, OFF)])
 e_score = env([(0, OFF), (6, -41), (VE, -42), (VE + 60, -42), (VE + 900, -66), (VE + 960, OFF), (TOTAL, OFF)])
 CART_DB, PONY_DB = -40, -47
