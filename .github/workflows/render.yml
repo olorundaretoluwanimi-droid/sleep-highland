@@ -1,0 +1,102 @@
+# Render the film on GitHub Actions: the frame range is split across many parallel CPU jobs
+# (WebGL page, software rendering), then one job joins the parts into one picture-only video; the soundtrack is added locally.
+# Run it from the Actions tab ("Render film" → Run workflow) or: gh workflow run render.yml -f start=0 -f end=10
+name: Render film
+
+on:
+  workflow_dispatch:
+    inputs:
+      start: { description: 'Start second', default: '0' }
+      end: { description: 'End second (picture part)', default: '3060' }
+      parts: { description: 'Parallel render jobs (max 20 on free plans)', default: '40' }
+      fps: { description: 'Rendered frames per second (blended up to 24)', default: '8' }
+      q: { description: 'Page query, e.g. loop=1', default: '' }
+      name: { description: 'Output artifact name', default: 'picture' }
+
+env:
+  LIB: ${{ github.workspace }}/lemo-opuscar
+  LIB_REF: 3a7132b          # library version this film was built with
+  LEMO_ANGLE: swiftshader   # hosted runners have no GPU: software WebGL
+
+defaults:
+  run:
+    shell: bash          # bash -eo pipefail: a crashed render fails its job instead of hiding behind | tee
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - id: p
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          a, b, n, fps = float('${{ inputs.start }}'), float('${{ inputs.end }}'), int('${{ inputs.parts }}'), float('${{ inputs.fps }}')
+          f0, f1 = round(a * fps), round(b * fps); n = max(1, min(n, f1 - f0))
+          cuts = [f0 + (f1 - f0) * i // n for i in range(n + 1)]
+          parts = [{'i': f'{i:02d}', 'a': cuts[i] / fps, 'b': cuts[i + 1] / fps} for i in range(n) if cuts[i + 1] > cuts[i]]
+          print('matrix=' + json.dumps({'include': parts}))
+          EOF
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: film }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Library + headless browser
+        run: |
+          git clone https://github.com/lemomo-ai/lemo-opuscar "$LIB"
+          git -C "$LIB" checkout "$LIB_REF" || echo "pinned commit not found, using the default branch"
+          cd "$LIB" && (npm ci --no-audit --no-fund || npm install --no-audit --no-fund)
+          node node_modules/playwright-core/cli.js install chromium-headless-shell
+          pip install -q imageio-ffmpeg && sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as m; print(m.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
+      - name: Render ${{ matrix.a }}s – ${{ matrix.b }}s
+        run: |
+          cd "$LIB"
+          nproc; t0=$(date +%s.%N)
+          B1=$(python3 -c "print(${{ matrix.b }} + 1/${{ inputs.fps }})")   # one extra frame so the blend reaches the next part
+          node "$GITHUB_WORKSPACE/film/tools/render_range.mjs" ${{ matrix.a }} $B1 --fps ${{ inputs.fps }} --workers "$(nproc)" --q "${{ inputs.q }}" --out "$GITHUB_WORKSPACE/raw.mp4" | tee render.log
+          N=$(python3 -c "print((round(${{ matrix.b }}*${{ inputs.fps }}) - round(${{ matrix.a }}*${{ inputs.fps }})) * 24 // ${{ inputs.fps }})")
+          ffmpeg -v error -y -i "$GITHUB_WORKSPACE/raw.mp4" -vf "framerate=fps=24:interp_start=0:interp_end=255:scene=100,scale=3840:2160:flags=lanczos,noise=alls=2:allf=t"             -frames:v $N -c:v libx264 -preset medium -crf 20 -x264-params aq-mode=3 -pix_fmt yuv420p -r 24 "$GITHUB_WORKSPACE/part_${{ matrix.i }}.mp4"
+          test -s "$GITHUB_WORKSPACE/part_${{ matrix.i }}.mp4"
+          t1=$(date +%s.%N); n=$(python3 -c "print(round(${{ matrix.b }}*${{ inputs.fps }}) - round(${{ matrix.a }}*${{ inputs.fps }}))")
+          spf=$(python3 -c "print(f'{($t1-$t0)/$n:.2f}')")
+          echo "part ${{ matrix.i }}: $n frames in $(python3 -c "print(round($t1-$t0))") s on $(nproc) cores → **$spf s/frame** (wall clock, whole runner)" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -m1 -i "software\|swiftshader" render.log >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.i }}
+          path: part_${{ matrix.i }}.mp4
+          retention-days: 3
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: film }
+      - uses: actions/download-artifact@v4
+        with: { pattern: part-*, merge-multiple: true, path: parts }
+      - name: Join parts (picture only)
+        run: |
+          pip install -q imageio-ffmpeg && sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as m; print(m.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
+          ls parts/*.mp4 | sort | sed "s#^#file '$PWD/#; s#\$#'#" > list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy -an sleep-video.mp4
+          got=$(ffmpeg -i sleep-video.mp4 -map 0:v -c copy -f null - 2>&1 | grep -o 'frame= *[0-9]*' | tail -1 | tr -dc 0-9)
+          want=$(python3 -c "print((round(${{ inputs.end }}*${{ inputs.fps }}) - round(${{ inputs.start }}*${{ inputs.fps }})) * 24 // ${{ inputs.fps }})")
+          echo "joined $(ls parts/*.mp4 | wc -l) parts: $got frames (expected $want)" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$got" = "$want" ] || { echo "::error::frame count mismatch, a part is missing"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.name }}
+          path: sleep-video.mp4
+          retention-days: 7

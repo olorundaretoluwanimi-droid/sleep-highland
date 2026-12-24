@@ -1,0 +1,36 @@
+# Render a few stills of the page (software WebGL) → artifact "stills"; also times one still
+# gh workflow run stills.yml -f times="3 10 40 70 100 120 142" -f q="ssaa=1"
+name: Stills
+on:
+  workflow_dispatch:
+    inputs:
+      times: { description: 'Space-separated seconds', default: '200 380 470 560 700 800 870 950 1100 1220 1290 1360 1450 1512' }
+      q: { description: 'Page query', default: 'ssaa=1' }
+      w: { description: 'Still width', default: '640' }
+env:
+  LIB: ${{ github.workspace }}/lemo-opuscar
+  LIB_REF: 3a7132b
+  LEMO_ANGLE: swiftshader
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: film }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Library + headless browser
+        run: |
+          git clone -q https://github.com/lemomo-ai/lemo-opuscar "$LIB"
+          git -C "$LIB" checkout -q "$LIB_REF" || echo "pinned commit not found, using the default branch"
+          cd "$LIB" && (npm ci --no-audit --no-fund || npm install --no-audit --no-fund)
+          node node_modules/playwright-core/cli.js install chromium-headless-shell
+      - name: Stills
+        run: |
+          cd "$LIB"; t0=$(date +%s)
+          pip install -q imageio-ffmpeg && sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as m; print(m.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
+          mkdir -p "$GITHUB_WORKSPACE/stills"
+          for t in ${{ inputs.times }}; do node "$GITHUB_WORKSPACE/film/tools/render_range.mjs" $t $((t+1)) --fps 1 --workers 1 --out "$GITHUB_WORKSPACE/s.mp4" 2>&1 | tail -1; ffmpeg -v error -y -i "$GITHUB_WORKSPACE/s.mp4" -frames:v 1 -vf scale=${{ inputs.w }}:-2 "$GITHUB_WORKSPACE/stills/t_$t.jpg"; done
+          echo "stills took $(( $(date +%s) - t0 )) s for: ${{ inputs.times }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: stills, path: stills, retention-days: 3 }

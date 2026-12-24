@@ -1,0 +1,35 @@
+# Soundtrack: voice + intro + generated score + generated storm bed → artifact "sound" (soundtrack.m4a, timeline.json, 3-min preview mp3)
+# gh workflow run sound.yml -f run_id=<Voice run id> -f intro_at=start -f total=7200
+name: Sound
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'Voice run id', required: true }
+      b0_run: { description: 'Voice run that redid beat 0 (optional)', default: '' }
+      intro_at: { description: 'start | tag', default: 'start' }
+      total: { description: 'Total seconds', default: '7200' }
+permissions: { contents: read, actions: read }
+jobs:
+  sound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: voice, path: audio, run-id: '${{ inputs.run_id }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: actions/download-artifact@v4
+        if: inputs.b0_run != ''
+        with: { name: voice, path: audio, run-id: '${{ inputs.b0_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy scipy soundfile imageio-ffmpeg
+      - run: python tools/mix.py ${{ inputs.intro_at }} ${{ inputs.total }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Previews and levels
+        run: |
+          FF=$(python3 -c 'import imageio_ffmpeg as m; print(m.get_ffmpeg_exe())')
+          $FF -v error -y -i soundtrack.m4a -t 180 -c:a libmp3lame -b:a 128k preview_start.mp3
+          E=$(python3 -c "import json; print(int(json.load(open('audio/timeline.json'))['voice_end']))")
+          $FF -v error -y -ss $((E-120)) -i soundtrack.m4a -t 240 -c:a libmp3lame -b:a 128k preview_end.mp3
+          for s in 60 900 2000 $((E+600)) 5400 7000; do echo "t=$s $($FF -ss $s -t 30 -i soundtrack.m4a -af volumedetect -f null - 2>&1 | grep -o 'mean_volume: [-0-9.]* dB')"; done | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: sound, path: "soundtrack.m4a\naudio/timeline.json\npreview_start.mp3\npreview_end.mp3", retention-days: 14 }

@@ -1,0 +1,65 @@
+# Finish: 4K picture (Render run, artifact "picture") + 60-s storm loop (artifact "loop") darkening to 15 % over 30 min, then held,
+# + soundtrack (Sound run) → artifact "vermont" (one mp4, 4K 24 fps, AAC)
+# gh workflow run finish.yml -f pic_run=<id> -f loop_run=<id> -f sound_run=<id>
+name: Finish film
+on:
+  workflow_dispatch:
+    inputs:
+      pic_run: { required: true }
+      loop_run: { required: true }
+      sound_run: { required: true }
+permissions: { contents: read, actions: read }
+env: { RAMP: '1800', DARK: '0.15' }
+jobs:
+  ramp:   # the 30-min darkening, in 3 parallel pieces of 10 min
+    runs-on: ubuntu-latest
+    strategy: { matrix: { i: [0, 1, 2] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: loop, path: lp, run-id: '${{ inputs.loop_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: Piece ${{ matrix.i }}
+        run: |
+          pip install -q imageio-ffmpeg && FF=$(python3 -c 'import imageio_ffmpeg as m; print(m.get_ffmpeg_exe())')
+          PIC=$(python3 -c "import json; print(json.load(open('audio/timeline.json'))['voice_end'] + 30)")
+          A=$(( ${{ matrix.i }} * 600 ))
+          PH=$(python3 -c "print(round(($PIC + $A) % 60, 4))")
+          # K: brightness 1 → DARK over RAMP s (smooth); eq with contrast=K, brightness=-(1-K)/2 scales Y by K around 0, saturation K
+          K="(1-(1-$DARK)*(3*pow(min((t+$A)/$RAMP\,1)\,2)-2*pow(min((t+$A)/$RAMP\,1)\,3)))"
+          $FF -v error -y -stream_loop -1 -ss $PH -i lp/sleep-video.mp4 -t 600 -vf "eq=contrast='$K':brightness='-(1-$K)/2':saturation='$K':eval=frame" \
+            -c:v libx264 -preset medium -crf 20 -x264-params aq-mode=3 -pix_fmt yuv420p -r 24 ramp_${{ matrix.i }}.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: 'ramp-${{ matrix.i }}', path: 'ramp_${{ matrix.i }}.mp4', retention-days: 3 }
+  finish:
+    needs: ramp
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: picture, path: pic, run-id: '${{ inputs.pic_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: actions/download-artifact@v4
+        with: { name: loop, path: lp, run-id: '${{ inputs.loop_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: actions/download-artifact@v4
+        with: { name: sound, path: snd, run-id: '${{ inputs.sound_run }}', github-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: ramp-*, merge-multiple: true, path: ramp }
+      - name: Join
+        run: |
+          pip install -q imageio-ffmpeg && FF=$(python3 -c 'import imageio_ffmpeg as m; print(m.get_ffmpeg_exe())')
+          PIC=$(python3 -c "import json; print(json.load(open('audio/timeline.json'))['voice_end'] + 30)")
+          PH=$(python3 -c "print(round(($PIC + $RAMP) % 60, 4))")
+          # the held dark loop: one 60-s clip at DARK, starting at the phase where the ramp ends, then stream-copied end to end
+          $FF -v error -y -stream_loop 1 -ss $PH -i lp/sleep-video.mp4 -t 60 -vf "eq=contrast=$DARK:brightness=-$(python3 -c "print((1-$DARK)/2)"):saturation=$DARK" \
+            -c:v libx264 -preset medium -crf 20 -x264-params aq-mode=3 -pix_fmt yuv420p -r 24 hold.mp4
+          D=$($FF -i snd/soundtrack.m4a 2>&1 | grep -o 'Duration: [0-9:.]*' | cut -c11- | awk -F: '{print $1*3600+$2*60+$3}')
+          N=$(python3 -c "import math; print(math.ceil(($D - $PIC - $RAMP) / 60) + 1)")
+          { echo "file '$PWD/pic/sleep-video.mp4'"; for i in 0 1 2; do echo "file '$PWD/ramp/ramp_$i.mp4'"; done; for i in $(seq $N); do echo "file '$PWD/hold.mp4'"; done; } > list.txt
+          $FF -v error -y -f concat -safe 0 -i list.txt -i snd/soundtrack.m4a -map 0:v -map 1:a -c copy -t $D -movflags +faststart vermont.mp4
+          $FF -hide_banner -i vermont.mp4 2>&1 | grep -E "Duration|Stream" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -la vermont.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir stills; for t in 10 300 700 1200 1800 2400 $(python3 -c "print(int($PIC-20), int($PIC+10), int($PIC+900), int($PIC+1800), 7100)"); do $FF -v error -ss $t -i vermont.mp4 -frames:v 1 -vf scale=640:-2 -q:v 4 stills/t_$t.jpg; done
+      - uses: actions/upload-artifact@v4
+        with: { name: vermont, path: vermont.mp4, retention-days: 30, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        with: { name: check, path: stills, retention-days: 5 }

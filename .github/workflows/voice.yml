@@ -1,0 +1,31 @@
+# Nicole voice from script.md + transcript of the intro → artifact "voice"
+name: Voice
+on:
+  workflow_dispatch:
+    inputs:
+      beat: { description: 'Redo one beat only (empty = all)', default: '' }
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q kokoro soundfile faster-whisper imageio-ffmpeg
+      - name: Intro transcript
+        if: inputs.beat == ''
+        run: |
+          python - <<'PY'
+          import subprocess, numpy as np, imageio_ffmpeg as m
+          from faster_whisper import WhisperModel
+          a = np.frombuffer(subprocess.run([m.get_ffmpeg_exe(),'-v','error','-i','audio/intro.wav','-ac','1','-ar','16000','-f','f32le','-'],capture_output=True,check=True).stdout, np.float32)
+          segs, _ = WhisperModel('small.en', device='cpu', compute_type='int8').transcribe(a, beam_size=5)
+          open('audio/intro.txt','w').write('\n'.join(f'{s.start:.1f}-{s.end:.1f} {s.text.strip()}' for s in segs))
+          PY
+          cat audio/intro.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python tools/tts.py ${{ inputs.beat }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: voice, path: "audio/voice*.wav\naudio/timings*.json\naudio/intro.txt", retention-days: 14, if-no-files-found: warn }
