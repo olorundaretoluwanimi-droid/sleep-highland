@@ -1,15 +1,17 @@
-# Soundtrack: Nicole's voice (+ the channel intro) over an original generated score and a generated winter bed → soundtrack.m4a (48 kHz stereo)
+# Soundtrack: Nicole's voice (+ the channel intro) over an original generated score and a generated Highland winter bed → soundtrack.m4a (48 kHz stereo)
 # python tools/mix.py <intro_at: start|tag> <total seconds>
-# Score: felt-piano chords + soft pad in D major, 6-min loop made seamless by circular reverb; low-passed ~3.5 kHz, ~19 dB under the voice.
-# Bed: rain on shingles, low wind gusts, distant surf, soft fire — all noise-built loops of different lengths, shaped by the story's beats.
+# Score: "The Lamp in the Window" — an original slow air on a low whistle over wire harp and a G–D drone, generated for the whole running time (no loop); it fades out over 15 min of the ambience.
+# Bed: wind across the moor, the peat fire's soft hiss, the kettle (parts 3–5), harness bells and hooves (part 2 only), the pony shifting in the stable (ambience, rarely).
 import sys, json, subprocess, numpy as np, soundfile as sf
-from scipy.signal import butter, sosfilt, sosfiltfilt, resample_poly
+from scipy.signal import butter, sosfilt, sosfiltfilt, resample_poly, fftconvolve
 import imageio_ffmpeg
 
 SR = 48000
 INTRO_AT, TOTAL = sys.argv[1], float(sys.argv[2])
 rng = np.random.default_rng(7)
 db = lambda d: 10 ** (d / 20)
+TAU = 2 * np.pi
+lerp = lambda a, b, k: a + (b - a) * k
 def lp(x, f, o=2): return sosfilt(butter(o, f, 'low', fs=SR, output='sos'), x)
 def hp(x, f, o=2): return sosfilt(butter(o, f, 'high', fs=SR, output='sos'), x)
 def bp(x, a, b, o=2): return sosfilt(butter(o, [a, b], 'band', fs=SR, output='sos'), x)
@@ -45,124 +47,204 @@ VEND = len(voice) / SR
 json.dump(dict(beats=beats, voice_end=round(VEND, 2), total=TOTAL, intro=INTRO_AT, paras=[dict(p, a=round(T(p['a']), 2), b=round(T(p['b']), 2)) for p in tm['paras']]), open('audio/timeline.json', 'w'), indent=1)
 print('beats', beats, 'voice ends', round(VEND / 60, 2), 'min')
 
-# ——— score: 6-min loop, the wintry variation (same felt piano + pad, slower and sparser, a high bell note now and then) ———
-LOOP = 360; N = LOOP * SR; tt = np.arange(N) / SR
-D = 293.66 / 2   # D3
-def hz(semi): return D * 2 ** (semi / 12)
-CH = [[-7, 0, 4, 9, 14], [0, 7, 12, 16, 21], [-3, 4, 9, 12, 19], [-5, 2, 7, 11, 14], [-10, 2, 5, 9, 14], [-7, 2, 7, 11, 16]]   # Gadd9, Dmaj, Bm7, Aadd, Em9, G6/9
-score = np.zeros(N, np.float32)
-def piano(f, dur, vel):
-    n = int(dur * SR); t = np.arange(n) / SR
-    s = sum((.6 ** h) * np.sin(2 * np.pi * f * (h + 1) * t * (1 + .0004 * h)) * np.exp(-t * (1.0 + h * .9)) for h in range(5))
-    return (s * np.minimum(1, t / .014) * vel).astype(np.float32)
-def bell(f, dur, vel):
-    n = int(dur * SR); t = np.arange(n) / SR
-    s = np.sin(2 * np.pi * f * t) * np.exp(-t * .9) + .35 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 2.2) + .15 * np.sin(2 * np.pi * f * 5.4 * t) * np.exp(-t * 4)
-    return (s * np.minimum(1, t / .004) * vel).astype(np.float32)
-def put(x, a, p): idx = (int(a * SR) + np.arange(len(p))) % N; np.add.at(x, idx, p)
-t0, ci = 1.0, 0
-while t0 < LOOP:
-    ch = CH[ci]; vel = .45 + .3 * rng.random()
-    for j, s in enumerate(sorted(rng.choice(ch, size=rng.integers(2, 4), replace=False))):
-        put(score, t0 + j * (.1 + .14 * rng.random()), piano(hz(s + 12), 8.0, vel * (.8 if j else 1)))
-    if rng.random() < .3: put(score, t0 + 3 + 1.5 * rng.random(), bell(hz(rng.choice(ch) + 36), 6.0, vel * .16))
-    t0 += 7.0 + 4.0 * rng.random()
-    if rng.random() < .4: ci = (ci + rng.choice([1, 2, 3])) % len(CH)
-pad = np.zeros(N, np.float32); seg = LOOP / 15
-for i in range(15):
-    ch = CH[(i * 2) % len(CH)]; c = (i + .5) * seg; w = np.clip(1 - np.abs(((tt - c + LOOP / 2) % LOOP) - LOOP / 2) / (seg / 2 + 5), 0, 1) ** 1.5
-    pad += w * sum(np.sin(2 * np.pi * hz(s) * tt * d) for s in ch[:3] for d in (1, 1.003)).astype(np.float32) * .12
-score = score * .6 + pad * .38
-L3 = np.tile(score, 3); L3 = lp(L3, 3200, 4); score = circ(L3, N)
-ir_n = int(5.5 * SR); ir = rng.standard_normal(ir_n) * np.exp(-np.arange(ir_n) / SR * 1.3); ir = lp(ir, 2400); ir /= np.sqrt(np.sum(ir ** 2))
-def creverb(x, seed):
-    r = np.random.default_rng(seed).permutation(len(ir)); h = np.zeros(N); h[:len(ir)] = ir * (1 + .05 * np.sin(r / 900))
-    return np.fft.irfft(np.fft.rfft(x) * np.fft.rfft(h), N).astype(np.float32)
-scoreL = .5 * score + .5 * creverb(score, 1) * 1.6; scoreR = .5 * score + .5 * creverb(score, 2) * 1.6
-sc = rms(scoreL); scoreL /= sc; scoreR /= sc
+PARAS = [dict(p, a=T(p['a']), b=T(p['b'])) for p in tm['paras']]
+def para(s, d=None):   # soundtrack time of the paragraph that starts with s
+    for p in PARAS:
+        if p['text'].startswith(s): return p
+    print('paragraph not found:', s); return d
 
-# ——— bed loops (prime-ish lengths so the layers never line up) ———
+# ——— score: "The Lamp in the Window", an original slow Highland air ———
+# low whistle (breathy, late vibrato, a grace-note cut now and then) over a wire-strung harp (shimmering detuned partials, open fifths) and a soft reed drone on G and D.
+# G mixolydian without the C (G A B D E F). Five airs, each generated from its own seed (A A' B A'' form), played with fresh rubato every time and spread through the
+# whole score between harp-alone and drone-alone stretches, so nothing ever repeats exactly. Rendered in 5-min blocks with an overlap-add reverb: no loop at all.
+G3 = 196.0; SCL = [0, 2, 4, 7, 9, 10]
+def dg(d, base=G3): o, i = divmod(int(d), len(SCL)); return base * 2 ** ((SCL[i] + 12 * o) / 12)
+SDUR = VEND + 960   # the score ends 16 min into the ambience
+BEAT = 1.2
+def make_air(seed):
+    r = np.random.default_rng(seed)
+    def phrase(a, peak, end):
+        n = int(r.integers(6, 9)); durs = r.choice([1, 1, 1, 1.5, .5, 2], size=n - 1).astype(float); s = durs.sum()
+        durs = list(durs * (5.5 / s)); durs.append(2.5)   # 8 beats, the last note held
+        pk = int(r.integers(1, n - 2)); out, prev = [], None
+        for i in range(n):
+            g = a + (peak - a) * i / pk if i <= pk else peak + (end - peak) * (i - pk) / (n - 1 - pk)
+            d = int(round(g + (r.choice([-1, 0, 0, 1]) if 0 < i < n - 1 else 0))); d = min(9, max(1, d))
+            if d == prev and r.random() < .6: d = d + (1 if d < 8 else -1)
+            out.append((d, durs[i])); prev = d
+        return out
+    A = phrase(3, int(r.integers(5, 8)), 3); A2 = A[:len(A) // 2] + phrase(A[len(A) // 2][0], int(r.integers(4, 7)), 6)[len(A) // 2:]
+    B = phrase(6, int(r.integers(8, 10)), 4); A3 = A[:len(A) // 2] + phrase(A[len(A) // 2][0], 5, 6)[len(A) // 2:]
+    return [A, A2, B, A3]
+AIRS = [make_air(s) for s in (1895, 1751, 1894, 7, 31)]
+CAD = {3: [3, 7], 6: [0, 4, 6], 0: [0, 4], 4: [-2, 2], 1: [1, 5]}   # phrase-end degree → open-fifth chord degrees for the harp (D–A, G–D–G, F–C, ...)
+def whistle(f, dur, vel, cut=None):
+    n = int((dur + .6) * SR); t = np.arange(n) / SR
+    vib = 1 + .0045 * np.sin(TAU * 5.1 * t) * np.clip((t - .55) / .8, 0, 1)
+    ph = TAU * f * np.cumsum(vib) / SR
+    if cut: k = int(.06 * SR); ph[:k] = TAU * cut * np.arange(k) / SR; ph[k:] += ph[k - 1] - ph[k] + TAU * f / SR
+    s = np.sin(ph) + .28 * np.sin(2 * ph) + .1 * np.sin(3 * ph) + .035 * np.sin(4 * ph)
+    br = bp(rng.standard_normal(n), f * 1.2, min(f * 4, 9000), 2) * .05
+    e = np.minimum(1, t / .14) * np.clip((dur + .6 - t) / .6, 0, 1) * (1 - .12 * t / (dur + .6))
+    return ((s + br) * e * vel).astype(np.float32)
+def harp(f, dur, vel):
+    n = int(dur * SR); t = np.arange(n) / SR; s = np.zeros(n)
+    for h in range(1, 9):
+        a = vel / h ** 1.25 * np.exp(-t * (.22 + .55 * (h - 1) ** 1.1)); fh = f * h * (1 + .0003 * h * h)
+        s += a * (np.sin(TAU * fh * t) + .7 * np.sin(TAU * fh * 1.0011 * t + h))   # wire strings: each partial a slow shimmer of two
+    return (s * np.minimum(1, t / .004)).astype(np.float32)
+# the event list for the whole score: (start s, kind, f, dur, vel, pan, cut)
+ev = []; r = np.random.default_rng(1895); t0 = 8.0; ai = 0
+def harpchord(t, degs, vel, spread=.28, base=G3 / 2):
+    for j, d in enumerate(degs): ev.append((t + j * spread * (.8 + .4 * r.random()), 'h', dg(d, base), 9.0, vel * (.85 if j else 1), .25, None))
+sections = []
+while t0 < SDUR - 40:
+    kind = r.choice(['air', 'harp', 'still'], p=[.5, .3, .2]) if t0 > 40 else 'still'
+    if kind == 'air':
+        air = AIRS[ai % len(AIRS)]; ai += 1; byharp = r.random() < .3; tt = t0; beat = BEAT * (.92 + .16 * r.random())
+        for pi, ph_ in enumerate(air):
+            harpchord(tt, CAD.get(ph_[-1][0], [0, 4]), .5)
+            for ni, (d, b) in enumerate(ph_):
+                dur = b * beat * (.92 + .16 * r.random()) * (1.25 if pi == 3 and ni == len(ph_) - 1 else 1)
+                if byharp: ev.append((tt, 'h', dg(d + 6, G3 / 2), 7.0, .42, .2, None))
+                else: ev.append((tt, 'w', dg(d), dur, .5 + .1 * r.random(), -.15, dg(d + 1) if b >= 1.5 and r.random() < .3 else None))
+                tt += dur
+            tt += 1.2 + 1.5 * r.random()
+        t1 = tt + 6; sections.append((t0, t1, 'air'))
+    elif kind == 'harp':
+        t1 = t0 + 50 + 50 * r.random(); tt = t0
+        while tt < t1:
+            harpchord(tt, r.choice([[0, 4, 6], [3, 7], [-2, 2], [4, 8], [0, 4, 9]]), .45)
+            if r.random() < .5:
+                d = int(r.integers(6, 11))
+                for k in range(int(r.integers(2, 5))): ev.append((tt + 3 + k * 1.6, 'h', dg(d - k * int(r.integers(1, 3)), G3 / 2), 6.0, .3, .3, None))
+            tt += 9 + 6 * r.random()
+        sections.append((t0, t1, 'harp'))
+    else:
+        t1 = t0 + 35 + 40 * r.random(); tt = t0 + 6
+        while tt < t1: ev.append((tt, 'h', dg(int(r.choice([0, 3, 6])), G3 / 2), 8.0, .3, .25, None)); tt += 14 + 8 * r.random()
+        sections.append((t0, t1, 'still'))
+    t0 = t1 + 4
+ev.sort(key=lambda e: e[0]); EVT = np.array([e[0] for e in ev])
+dk = []   # drone level by section: fuller under the airs, thinner under the harp
+for a, bb, k in sections: lv = {'air': 1.0, 'harp': .55, 'still': .8}[k]; dk += [(a + 6, lv), (bb - 6, lv)]
+dk = [(0, .6)] + dk + [(SDUR + 60, .8)]; DK = (np.array([k[0] for k in dk]), np.array([k[1] for k in dk]))
+def drone(t, ch):
+    lv = np.interp(t, *DK) * (.75 + .25 * np.sin(TAU * t / 71 + ch) * np.sin(TAU * t / 113))
+    s = np.zeros(len(t))
+    for f0, a0 in ((G3 / 2, 1.0), (G3 * 1.5 / 2, .7), (G3, .25)):
+        for h in range(1, 9): s += a0 / h ** 1.7 * np.sin(TAU * f0 * h * (1 + .0012 * (ch - .5)) * t + h * ch)
+    return s * lv * .16
+ir_n = int(5.0 * SR); IRS = []
+for sd in (1, 2):
+    g = np.random.default_rng(sd); ir = g.standard_normal(ir_n) * np.exp(-np.arange(ir_n) / SR * 1.4); ir = lp(ir, 2600); IRS.append(ir / np.sqrt(np.sum(ir ** 2)))
+LPS = [butter(4, 3400, 'low', fs=SR, output='sos') for _ in (0, 1)]
+class Score:
+    def __init__(s): s.tail = [np.zeros(ir_n - 1), np.zeros(ir_n - 1)]; s.zi = [np.zeros((LPS[0].shape[0], 2)), np.zeros((LPS[0].shape[0], 2))]; s.cache = {}
+    def dry(s, i0, n):
+        out = np.zeros((2, n)); t = (i0 + np.arange(n)) / SR
+        lo = np.searchsorted(EVT, i0 / SR - 12); hi = np.searchsorted(EVT, (i0 + n) / SR)
+        for j in range(lo, hi):
+            st, kind, f, dur, vel, pan, cutf = ev[j]
+            if j not in s.cache: s.cache[j] = whistle(f, dur, vel, cutf) if kind == 'w' else harp(f, dur, vel)
+            x = s.cache[j]; a = int(st * SR) - i0; b0 = max(0, -a); b1 = min(len(x), n - a)
+            if b1 > b0:
+                for ch, g in ((0, 1 - pan), (1, 1 + pan)): out[ch, a + b0:a + b1] += x[b0:b1] * g * .7
+        for j in [k for k in s.cache if k < lo]: del s.cache[j]
+        for ch in (0, 1): out[ch] += drone(t, ch)
+        return out
+    def block(s, i0, n):
+        d = s.dry(i0, n); res = []
+        for ch in (0, 1):
+            x, s.zi[ch] = sosfilt(LPS[ch], d[ch], zi=s.zi[ch]); w = fftconvolve(x, IRS[ch]); w[:ir_n - 1] += s.tail[ch]; s.tail[ch] = w[n:].copy()
+            res.append(.55 * x + .45 * w[:n] * 1.5)
+        return np.array(res)
+SCN = Score(); probe = Score(); probe.block(int(540 * SR), int(60 * SR)); sc = rms(probe.block(int(600 * SR), int(240 * SR))); del probe
+print('score:', len(ev), 'notes,', ai, 'airs played,', len(sections), 'sections, ends', round(SDUR / 60, 1), 'min')
+
+# ——— beds (prime-ish loop lengths so the layers never line up) ———
 def noise_loop(sec, f, seed):
     n = int(sec * SR); x = np.random.default_rng(seed).standard_normal(3 * n).astype(np.float32); return circ(f(x), n)
-windL = [noise_loop(191, lambda x: lp(x, 300, 4), s) for s in (21, 22)]   # soft, low, rounded: never howling
-for k, w in enumerate(windL):
-    n = len(w); tt2 = np.arange(n) / SR; P = n / SR; gust = .6 + .4 * (.5 + .5 * np.sin(2 * np.pi * (3 * tt2 / P) + k)) * (.7 + .3 * np.sin(2 * np.pi * 7 * tt2 / P)); w *= gust.astype(np.float32); w /= rms(w)
-snowL = [noise_loop(167, lambda x: bp(x, 2500, 7000, 2), s) for s in (61, 62)]   # snow whispering on the glass
-for w in snowL: w /= rms(w)
-fireL = []   # the cookstove: low roar of the draft, soft crackle, and now and then the iron ticking as it settles
+windL = []   # wind across the open moor: a low, wide breath and a soft airy band that swells and settles, never howling
 for k in range(2):
-    n = int(157 * SR); g = np.random.default_rng(40 + k); c = np.zeros(n * 3, np.float32); pos = g.integers(0, n * 3, int(157 * 3 * 4)); c[pos] = g.random(len(pos)) ** 2
-    c = bp(c, 600, 2400)[n:2 * n]; base = noise_loop(157, lambda x: lp(x, 220, 2), 50 + k)
-    tk = np.zeros(n * 3, np.float32); pos = g.integers(0, n * 3, int(157 * 3 / 7)); tk[pos] = .5 + .5 * g.random(len(pos)); tk = bp(tk, 2200, 4200, 4)[n:2 * n]
-    f = c / rms(c) * .45 + base / rms(base) * .5 + tk / rms(tk) * .12; fireL.append(f / rms(f))
-CL = 60 * SR; clk = np.zeros(CL, np.float32)   # the mantel clock: tick-tock once a second, exactly 60 s so it loops
-for i in range(60):
-    n = int(.03 * SR); t = np.arange(n) / SR; f = 3100 if i % 2 else 2600
-    clk[i * SR:i * SR + n] += (np.sin(2 * np.pi * f * t) * .5 + np.random.default_rng(i % 2).standard_normal(n) * .5) * np.exp(-t * 260) * (1 if i % 2 else .8)
-clk = bp(np.tile(clk, 3), 900, 5000)[CL:2 * CL].astype(np.float32); clk /= rms(clk); clockL = [clk, np.roll(clk, int(.0004 * SR))]
-barnN = int(97 * SR); barnL = []   # the barn: straw shifting, slow breathing, and a soft low lowing now and then
+    P = 211; n = int(P * SR); tt2 = np.arange(n) / SR
+    lo_ = noise_loop(P, lambda x: lp(x, 180, 4), 21 + k); mid = noise_loop(P, lambda x: bp(x, 320, 950, 2), 31 + k)
+    sw = .55 + .45 * (.5 + .5 * np.sin(TAU * (4 * tt2 / P) + 1.7 * k)) * (.6 + .4 * np.sin(TAU * 9 * tt2 / P + k))
+    w = lo_ / rms(lo_) * .8 + mid / rms(mid) * .45 * sw.astype(np.float32); windL.append(w / rms(w))
+fireL = []   # the peat fire: a low soft hiss and a warm under-breath; only now and then a tiny tick as a peat settles
 for k in range(2):
-    g = np.random.default_rng(70 + k); x = noise_loop(97, lambda x: bp(x, 300, 2500), 72 + k); amp = np.zeros(barnN, np.float32)
-    for _ in range(14): a = g.integers(0, barnN - SR * 2); L_ = int(SR * (.4 + g.random())); amp[a:a + L_] += np.hanning(L_).astype(np.float32) * g.random()
-    x = x * amp
-    for a in ((20 + 9 * k) * SR, (63 - 5 * k) * SR):   # two lows, far off
-        n = int(2.2 * SR); t = np.arange(n) / SR; f0 = 128 - 22 * t / 2.2 + 3 * np.sin(t * 5); ph = 2 * np.pi * np.cumsum(f0) / SR
-        m = sum(np.sin(ph * h) / h ** 1.2 for h in range(1, 14)); m = bp(m, 250, 900) * np.sin(np.pi * t / 2.2) ** 1.5
-        x[a:a + n] += (m / rms(m) * .35).astype(np.float32)
-    x = lp(np.tile(x, 3), 1800)[barnN:2 * barnN]; barnL.append((x / rms(x)).astype(np.float32))
-
-# ——— radio carols (beat 5): public-domain tunes (Silent Night, 1818; Joy to the World, 1839) on a soft organ, through a little radio speaker ———
-def organ(f, dur):
-    n = int(dur * SR); t = np.arange(n) / SR; e = np.minimum(1, t / .06) * np.minimum(1, (dur - t) / .12)
-    return (sum(a * np.sin(2 * np.pi * f * h * t) for h, a in ((1, 1), (2, .5), (3, .25), (4, .12))) * e).astype(np.float32)
-C4 = 261.63; NOTE = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
-def nh(s): o = 4 + s.count("'"); return C4 * 2 ** ((NOTE[s[0]] + 12 * (o - 4)) / 12)
-SILENT = "G3 A1 G2 E6 G3 A1 G2 E6 D'4 D'2 B6 C'4 C'2 G6 A4 A2 C'3 B1 A2 G3 A1 G2 E6 A4 A2 C'3 B1 A2 G3 A1 G2 E6 D'4 D'2 F'3 D'1 B2 C'6 E'6 C'3 G1 E2 G3 F1 D2 C12"
-JOY = "C'4 B3 A1 G6 F2 E4 D4 C6 G2 A6 A2 B6 B2 C'10"
-def tune(spec, unit, chords):
-    notes = [(s[:-1] if s[-1].isdigit() and not s[-2].isdigit() else s[:-2], int(''.join(c for c in s if c.isdigit()))) for s in spec.split()]
-    out = []; 
-    for nm, d in notes: out.append(organ(nh(nm), d * unit) * .7)
-    mel = np.concatenate(out); n = len(mel); t = np.arange(n) / SR
-    bass = sum(organ(C4 / 2 * 2 ** (s / 12), n / SR) for s in chords) * .18
-    return mel + bass[:n]
-radio = np.concatenate([np.zeros(4 * SR), tune(JOY, .42, [0, 7]), np.zeros(6 * SR), tune(SILENT, .36, [0, 7]), np.zeros(5 * SR), tune(JOY, .42, [0, 4]), np.zeros(6 * SR), tune(SILENT, .38, [0, 7])]).astype(np.float32)
-radio = bp(radio, 320, 2800, 3); radio = np.tanh(radio / (3 * rms(radio))) ; radio /= rms(radio)
-radio += np.random.default_rng(90).standard_normal(len(radio)).astype(np.float32) * .03
-RLEN = len(radio) / SR
+    P = 163; n = int(P * SR); g = np.random.default_rng(40 + k); tt2 = np.arange(n) / SR
+    hiss = noise_loop(P, lambda x: bp(x, 1400, 5200, 2), 41 + k) * (.85 + .15 * np.sin(TAU * 5 * tt2 / P + k)).astype(np.float32); base = noise_loop(P, lambda x: lp(x, 150, 2), 51 + k)
+    tk = np.zeros(n * 3, np.float32); pos = g.integers(0, n * 3, int(P * 3 / 9)); tk[pos] = .4 + .6 * g.random(len(pos)); tk = bp(tk, 900, 3000, 2)[n:2 * n]
+    f = hiss / rms(hiss) * .6 + base / rms(base) * .5 + tk / rms(tk) * .07; fireL.append((f / rms(f)).astype(np.float32))
+kettleL = []   # the kettle on the swee, simmering: a high soft seethe with a slow bubbling flutter
+for k in range(2):
+    P = 97; n = int(P * SR); see = noise_loop(P, lambda x: bp(x, 2600, 6800, 2), 61 + k); fl = noise_loop(P, lambda x: lp(x, 9, 2), 71 + k); fl = .55 + .45 * np.tanh(fl / rms(fl))
+    x = see * fl; kettleL.append((x / rms(x)).astype(np.float32))
+# harness bells and hooves in the snow (part 2 only): small bells (inharmonic partials) shaken by Morag's walk; muffled hoof-falls
+def bell(f, vel):
+    n = int(1.4 * SR); t = np.arange(n) / SR
+    s = sum(a * np.sin(TAU * f * m * t) * np.exp(-t * d) for m, a, d in ((1, 1, 5), (2.32, .5, 8), (3.85, .3, 12), (5.4, .15, 16)))
+    return (s * np.minimum(1, t / .002) * vel).astype(np.float32)
+def walk(dur, k0, k1, seed):   # dur s of walking, level rising k0 → k1
+    g = np.random.default_rng(seed); n = int(dur * SR); x = np.zeros(n + 2 * SR, np.float32); t = 0.0
+    while t < dur:
+        lv = lerp(k0, k1, t / dur)
+        for _ in range(int(g.integers(2, 4))): b = bell(2300 + 900 * g.random(), lv * (.4 + .6 * g.random())); a = int((t + .05 * g.random()) * SR); x[a:a + len(b)] += b
+        hf = int(.09 * SR); th = lp(g.standard_normal(hf), 420, 2) * np.exp(-np.arange(hf) / SR * 45) * lv * .9; a = int((t + .12) * SR); x[a:a + hf] += th.astype(np.float32)
+        t += .62 + .06 * g.random()
+    return x
+def shake(seed):
+    g = np.random.default_rng(seed); x = np.zeros(3 * SR, np.float32)
+    for i in range(9): b = bell(2300 + 900 * g.random(), (1 - i / 10) * (.5 + .5 * g.random())); a = int((.06 * i + .03 * g.random()) * SR); x[a:a + len(b)] += b
+    return x
+CART = []   # (start s, clip)
+p1, p2, p3 = para('At first she'), para('Rob pulls on his coat'), para('The cart comes creaking')
+if p1 and p2 and p3:
+    CART += [(p1['a'] + 1, walk(22, .25, .4, 1)), (p2['a'], walk(max(8, min(26, p3['a'] - p2['a'] + 2)), .5, 1, 2)), (p3['a'] + 12, shake(3))]
+pk = max(np.max(np.abs(c)) for _, c in CART) if CART else 1
+CART = [(a, c / pk) for a, c in CART]
+# Morag shifting in the stable, now and then through the ambience: straw rustle, a soft hoof-fall, sometimes a low blow through her nose
+PONY = []; g = np.random.default_rng(88); tp = VEND + 120
+while tp < TOTAL - 90:
+    n = int(2.5 * SR); x = np.zeros(n, np.float32); L_ = int(SR * (.6 + .5 * g.random())); a = int(.2 * SR)
+    x[a:a + L_] += (bp(g.standard_normal(L_), 500, 3000, 2) * np.hanning(L_) * .5).astype(np.float32)
+    hf = int(.12 * SR); a = int((.5 + .8 * g.random()) * SR); x[a:a + hf] += (lp(g.standard_normal(hf), 140, 2) * np.exp(-np.arange(hf) / SR * 30) * 2.5).astype(np.float32)
+    if g.random() < .4: L_ = int(.55 * SR); a = int(1.4 * SR); x[a:a + L_] += (bp(g.standard_normal(L_), 300, 1200, 2) * np.hanning(L_) ** 2 * .6).astype(np.float32)
+    PONY.append((tp, x / np.max(np.abs(x)))); tp += 150 + 150 * g.random()
 
 # ——— envelopes (dB, keyed to the beats) ———
 b = beats; VE = VEND
 def env(keys):
     ks = np.array([k[0] for k in keys]); vs = np.array([k[1] for k in keys]); return lambda t: np.interp(t, ks, vs)
 OFF = -90
-e_wind = env([(0, -40), (b[1], -44), (b[2] + 60, -40), (b[3], -42), (b[6], -38), (b[7], -40), (VE, -40), (VE + 300, -37), (TOTAL - 30, -38), (TOTAL, OFF)])
-e_snow = env([(0, -52), (b[1], -58), (b[2] + 60, -52), (b[3], -56), (VE, -56), (VE + 300, -54), (TOTAL - 30, -55), (TOTAL, OFF)])
-e_barn = env([(0, OFF), (b[1] - 5, OFF), (b[1] + 20, -46), (b[2] - 60, -46), (b[2] + 30, -52), (b[2] + 90, OFF), (TOTAL, OFF)])
-e_fire = env([(0, OFF), (b[3] - 20, OFF), (b[3] + 10, -42), (b[4], -45), (b[6], -42), (VE, -43), (VE + 600, -45), (TOTAL - 30, -46), (TOTAL, OFF)])
-e_clock = env([(0, OFF), (b[5] - 10, OFF), (b[5] + 20, -52), (b[6], -50), (VE, -50), (TOTAL - 30, -51), (TOTAL, OFF)])
-e_radio = env([(0, OFF), (b[5] + 22, OFF), (b[5] + 30, -40), (b[6] - 30, -40), (b[6] - 18, OFF), (TOTAL, OFF)])
-e_score = env([(0, OFF), (6, -40), (b[5] + 10, -40), (b[5] + 40, -50), (b[6] - 25, -50), (b[6], -41), (VE, -41), (VE + 900, -62), (VE + 960, OFF), (TOTAL, OFF)])
+e_wind = env([(0, -40), (b[1], -42), (b[2] + 60, -41), (b[3], -47), (b[5], -47), (b[6], -45), (b[7], -44), (VE, -42), (VE + 300, -38.5), (TOTAL - 30, -39), (TOTAL, OFF)])
+e_fire = env([(0, OFF), (b[3] - 20, OFF), (b[3] + 10, -46), (b[6], -46), (VE, -46), (VE + 600, -43), (TOTAL - 30, -44), (TOTAL, OFF)])
+e_kettle = env([(0, OFF), (b[3], OFF), (b[3] + 25, -55), (b[6] - 30, -56), (b[6] + 10, OFF), (TOTAL, OFF)])
+e_score = env([(0, OFF), (6, -41), (VE, -42), (VE + 60, -42), (VE + 900, -66), (VE + 960, OFF), (TOTAL, OFF)])
+CART_DB, PONY_DB = -40, -47
 
 # ——— render in 5-min blocks, pipe to ffmpeg ———
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 p = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'aac', '-b:a', '192k', 'soundtrack.m4a'], stdin=subprocess.PIPE)
 NT = int(TOTAL * SR); BL = 300 * SR
 def take(loop, i0, n, off=0): return np.take(loop, np.arange(i0 + off, i0 + off + n), mode='wrap')
+def place(out, clips, i0, n, gain):
+    for st, c in clips:
+        a = int(st * SR) - i0; b0 = max(0, -a); b1 = min(len(c), n - a)
+        if b1 > b0:
+            for ch in (0, 1): out[a + b0:a + b1, ch] += c[b0:b1] * gain
 for i0 in range(0, NT, BL):
     n = min(BL, NT - i0); t = (i0 + np.arange(n)) / SR; out = np.zeros((n, 2), np.float32)
     vv = np.zeros(n, np.float32); a = min(len(voice), i0); bb = min(len(voice), i0 + n); vv[:bb - a] = voice[a:bb]
+    scb = SCN.block(i0, n) / sc if i0 / SR < SDUR + 10 else np.zeros((2, n))
     for ch in (0, 1):
         out[:, ch] += vv
-        out[:, ch] += take((scoreL, scoreR)[ch], i0, n) * db(e_score(t))
+        out[:, ch] += scb[ch] * db(e_score(t))
         out[:, ch] += take(windL[ch], i0, n) * db(e_wind(t))
-        out[:, ch] += take(snowL[ch], i0, n) * db(e_snow(t))
-        out[:, ch] += take(barnL[ch], i0, n) * db(e_barn(t))
         out[:, ch] += take(fireL[ch], i0, n) * db(e_fire(t))
-        out[:, ch] += take(clockL[ch], i0, n) * db(e_clock(t))
-        rr = np.zeros(n, np.float32); ra = int((b[5] + 22) * SR); lo, hi = max(i0, ra), min(i0 + n, int((b[6] - 18) * SR))
-        if hi > lo: rr[lo - i0:hi - i0] = radio[(np.arange(lo, hi) - ra) % len(radio)]   # the carols repeat for as long as the radio is on
-        out[:, ch] += rr * db(e_radio(t))
+        out[:, ch] += take(kettleL[ch], i0, n) * db(e_kettle(t))
+    place(out, CART, i0, n, db(CART_DB)); place(out, PONY, i0, n, db(PONY_DB))
     out = np.tanh(out * 1.4) / 1.4 * db(-1)   # soft limiter on the master
     p.stdin.write(out.astype('<f4').tobytes())
 p.stdin.close(); p.wait()
