@@ -114,7 +114,7 @@ while t0 < SDUR - 40:
     elif kind == 'harp':
         t1 = t0 + 50 + 50 * r.random(); tt = t0
         while tt < t1:
-            harpchord(tt, r.choice([[0, 4, 6], [3, 7], [-2, 2], [4, 8], [0, 4, 9]]), .45)
+            CH5 = [[0, 4, 6], [3, 7], [-2, 2], [4, 8], [0, 4, 9]]; harpchord(tt, CH5[int(r.integers(0, 5))], .45)
             if r.random() < .5:
                 d = int(r.integers(6, 11))
                 for k in range(int(r.integers(2, 5))): ev.append((tt + 3 + k * 1.6, 'h', dg(d - k * int(r.integers(1, 3)), G3 / 2), 6.0, .3, .3, None))
