@@ -71,12 +71,12 @@ export function folk(x, px, py, h, o = {}) {
 // a Highland pony in profile, facing left; head a little down
 function pony(x, px, py, s) {
   x.save(); x.translate(px, py); x.scale(s, s); x.fillStyle = PAPER; x.strokeStyle = PAPER; x.lineCap = 'round';
-  x.beginPath(); x.ellipse(0, .033, .03, .0135, 0, 0, TAU); x.fill();
+  x.beginPath(); x.ellipse(0, .034, .031, .0155, 0, 0, TAU); x.fill();
   x.beginPath(); x.moveTo(-.016, .044); x.quadraticCurveTo(-.03, .06, -.04, .062); x.lineTo(-.054, .048); x.lineTo(-.05, .043); x.lineTo(-.04, .05); x.quadraticCurveTo(-.03, .04, -.024, .028); x.closePath(); x.fill();   // neck + head
   x.beginPath(); x.ellipse(-.051, .046, .006, .0045, .5, 0, TAU); x.fill();   // muzzle
   x.beginPath(); x.moveTo(-.04, .061); x.lineTo(-.038, .068); x.lineTo(-.036, .061); x.fill();   // ear
   x.lineWidth = .003; x.beginPath(); for (let k = 0; k <= 10; k++) { const u = -.038 + k * .002; x.lineTo(u, .062 - k * .0016 + .0015 * Math.sin(k * 2)); } x.stroke();   // mane
-  for (const [u, d] of [[-.022, 0], [-.014, .001], [.016, 0], [.024, .001]]) { x.fillRect(u - .0026, .0, .0052, .024); x.beginPath(); x.ellipse(u, .002 + d, .0042, .0024, 0, 0, TAU); x.fill(); }   // legs, feathered hooves
+  for (const [u, d] of [[-.022, 0], [-.014, .001], [.016, 0], [.024, .001]]) { x.fillRect(u - .003, .0, .006, .024); x.beginPath(); x.ellipse(u, .002 + d, .0042, .0024, 0, 0, TAU); x.fill(); }   // legs, feathered hooves
   x.lineWidth = .005; x.beginPath(); x.moveTo(.029, .04); x.quadraticCurveTo(.037, .03, .034, .008); x.stroke();
   x.restore();
 }
@@ -150,7 +150,7 @@ export function moor(E) {
   const flares = []; innWins((u, v, w, h, n) => { if (n === 'up') return; const f = S.add(glowDisc(n === 'lamp' ? .03 : .018, '#ffcf8a')); f.position.set(u + w / 2, v + h / 2, -.108); f.userData.n = n; flares.push(f); });
   const doorFlare = S.add(glowDisc(.035, '#ffc888')); doorFlare.position.set(IX + DOOR + .0065, GY + .01, -.108);
   const snows = SNOWS(S, U, [-.117, -.08, -.03]);
-  tint(ben, '#a8b4da'); tint(cloud, '#2c3864', .8); tint(hills, '#5a6896'); tint(far, '#8a96c2'); tint(rail, '#2a3258'); tint(train, '#1a2040'); tint(near, '#9ca8d0'); tint(inn, '#b4bedc'); tint(roofs, '#e0e6f6'); innGlow2.material.color.setScalar(.6);
+  tint(ben, '#a8b4da'); tint(cloud, '#5a6898', .45); tint(hills, '#5a6896'); tint(far, '#8a96c2'); tint(rail, '#2a3258'); tint(train, '#1a2040'); tint(near, '#9ca8d0'); tint(inn, '#b4bedc'); tint(roofs, '#e0e6f6'); innGlow2.material.color.setScalar(.6);
   tint(cart, '#141a30'); plaids.material.color.setScalar(.45); tint(bank, '#b0bade'); tint(heather, '#4a3a62'); tint(front, '#0c1024');
   const V = {
     dusk: [[-.01, .02, .52, -.01, .0, -.1], [-.0, .016, .46, .0, -.004, -.1]],
@@ -248,7 +248,7 @@ export function kitchen(E) {
     x.fillStyle = '#d8d0c0'; for (const u of [-.02, -.008, .006, .018]) { x.beginPath(); x.ellipse(u, -.025, .004, .006, 0, 0, TAU); x.fill(); } } }));   // copper pans on the breast, plates on the mantel shelf
   const peat = S.add(sheet({ U, w: .08, h: .04, x: 0, y: FY + .012, z: -.1158, trans: .1, glow: 3.2, glowCol: '#ff7a34', ppm: 12000, glowRes: 1, shadow: false,
     draw: x => { x.fillStyle = PAPER; const R = mulberry(5); for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - r; i++) { x.save(); x.translate(-.022 + i * .011 + r * .0055, -.008 + r * .0065); x.rotate((R() - .5) * .3); x.fillRect(-.005, -.003, .01, .006); x.restore(); } },
-    glowDraw: g => { g.fillStyle = '#000'; g.fillRect(-.04, -.02, .08, .04); g.fillStyle = '#fff'; const R = mulberry(5); for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - r; i++) { g.save(); g.translate(-.022 + i * .011 + r * .0055, -.008 + r * .0065); g.rotate((R() - .5) * .3); g.globalAlpha = .5 + .5 * R(); g.fillRect(-.0052, -.0032, .0104, .0016); g.fillRect(-.0052, -.0032, .0016, .0064); g.restore(); } } }));
+    glowDraw: g => { g.fillStyle = '#000'; g.fillRect(-.04, -.02, .08, .04); g.filter = 'blur(10px)'; g.fillStyle = '#fff'; const R = mulberry(5); for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - r; i++) { g.save(); g.translate(-.022 + i * .011 + r * .0055, -.008 + r * .0065); g.rotate((R() - .5) * .3); g.globalAlpha = .25 + .45 * R() * (1 - r * .25); g.fillRect(-.0052, -.0032, .0104, .0064); g.restore(); } g.filter = 'none'; } }));
   const ash = S.add(sheet({ U, w: .08, h: .04, x: 0, y: FY + .012, z: -.1157, trans: .2, shadow: false, ppm: 10000, draw: x => { x.fillStyle = PAPER; x.beginPath(); x.moveTo(-.03, -.012); x.quadraticCurveTo(-.02, .012, 0, .014); x.quadraticCurveTo(.02, .012, .03, -.012); x.closePath(); x.fill(); } }));
   const fireFlare = S.add(glowDisc(.12, '#ff8a40')); fireFlare.position.set(0, FY + .015, -.112);
   const swee = S.add(sheet({ U, w: .1, h: .12, x: 0, y: -.08, z: -.1145, trans: .05, ppm: 9000, draw: x => { x.fillStyle = PAPER; x.fillRect(.031, -.056, .0035, .1); x.fillRect(-.012, .028, .046, .003); x.fillRect(-.002, .011, .0012, .018); x.fillRect(.012, .015, .001, .014); } }));   // post, arm, two chains
@@ -297,12 +297,12 @@ export function kitchen(E) {
   const bench = S.add(sheet({ U, w: .08, h: .06, x: .205, y: -.12, z: -.0915, trans: .08, ppm: 8000, draw: x => { x.fillStyle = PAPER; x.fillRect(-.03, .008, .06, .005); x.fillRect(-.026, -.018, .004, .026); x.fillRect(.022, -.018, .004, .026); } }));
   const floor = S.add(sheet({ U, w: 1.0, h: .4, z: -.065, trans: .2, ppm: 3000, draw: x => { x.fillStyle = PAPER; band(x, -.5, .5, () => -.138, -.2); cut(x, () => { x.lineWidth = .0005; const R = mulberry(3); for (let i = 0; i < 4; i++) { const yy = -.143 - i * .012; x.beginPath(); x.moveTo(-.5, yy); x.lineTo(.5, yy); x.stroke(); for (let u = -.5 + R() * .03; u < .5; u += .03 + R() * .02) { x.beginPath(); x.moveTo(u, yy); x.lineTo(u, yy - .012); x.stroke(); } } }); } }));   // flagstones
   const front = S.add(sheet({ U, w: 1.0, h: .4, z: -.025, trans: .03, ppm: 2500, draw: x => { x.fillStyle = PAPER; band(x, -.5, .5, u => -.182 + .002 * Math.sin(u * 7), -.2); } }));
-  tint(wall, '#8a7058'); tint(soot, '#120a06'); tint(breast, '#6a5440'); pans.material.color.setScalar(.7); tint(peat, '#3a2216'); tint(ash, '#5a5048'); tint(swee, '#141214'); tint(pot, '#1a1a1e');
+  tint(wall, '#8a7058'); tint(soot, '#120a06'); tint(breast, '#6a5440'); pans.material.color.setScalar(.7); tint(peat, '#3a2216'); tint(ash, '#5a5048'); tint(swee, '#2e2a2a'); tint(pot, '#5a5052');
   cakes.material.color.setScalar(.8); bedIn.material.color.setScalar(.6); tint(head, '#1a120c'); blanket.material.color.setScalar(.75); tint(beds, '#4a3220'); curt.forEach(c => c.material.color.setScalar(.72)); tint(rack, '#2a1c12'); coats.material.color.setScalar(.72);
   tint(rafters, '#1a120a'); tint(clock, '#3a2416'); clock.material.color.setScalar(.7); tint(pend, '#8a6a3a'); tint(wframe, '#d8d0c0'); tint(settle, '#3a2416'); tint(bench, '#3a2416'); tint(stool, '#3a2416'); tint(chair, '#3a2416');
   [hugh, boy, cat, els, rob].forEach(m => tint(m, '#120a08')); tint(floor, '#5a4434'); tint(front, '#0a0604');
   hugh.visible = ['sup', 'sleepy', 'talk'].includes(who); boy.visible = who === 'sup' || who === 'sleepy'; cat.visible = who === 'sup' || who === 'talk' || who === 'sleepy'; stool.visible = true;
-  els.visible = who !== 'empty' && who !== 'sleepy'; rob.visible = bench.visible = who === 'talk'; chair.visible = true;
+  els.visible = who !== 'empty' && who !== 'sleepy' && E.view !== 'bed'; rob.visible = bench.visible = who === 'talk'; chair.visible = true;
   coats.visible = !!E.coats; head.visible = E.bedL === 'boy'; blanket.visible = E.bedL === 'boy';
   const cL = E.bedL === 'boy' ? .5 : E.bedL === 'open' ? 0 : .5, cR = E.bedR === 'shut' ? 1 : .15;
   curt[0].scale.x = Math.max(.04, cL); curt[1].scale.x = Math.max(.04, cR);
@@ -342,7 +342,7 @@ export function loft(E) {
   const SKX = .14, SKY = .06, SA = .38, SL = u => .16 - .4 * (u + .16);
   S.add(skyPanel({ w: .1, h: .1, x: SKX, y: SKY, z: -.125, stops: [[0, '#0c1434'], [1, '#22305e']], stars: 0 }));
   const ws = [winSnow(S, U, SKX, SKY, .1, 71)];
-  const wall = S.add(sheet({ U, w: 1.0, h: .4, z: -.118, trans: .22, ppm: 3000, draw: x => { x.fillStyle = PAPER; x.fillRect(-.5, -.2, 1, .4); } }));
+  const wall = S.add(sheet({ U, w: 1.0, h: .4, z: -.118, trans: .22, ppm: 3000, draw: x => { x.fillStyle = PAPER; x.fillRect(-.5, -.2, 1, .4); cut(x, () => { x.translate(SKX, SKY); x.rotate(-SA); x.fillRect(-.022, -.02, .044, .04); }); } }));
   const stones = S.add(sheet({ U, w: .12, h: .4, x: -.19, z: -.1175, trans: .1, ppm: 4000, draw: x => { x.fillStyle = PAPER; x.fillRect(-.05, -.2, .1, .4); cut(x, () => { x.lineWidth = .0006; const R = mulberry(8); for (let y = -.2; y < .2; y += .014) for (let u = -.05 + R() * .01; u < .05; u += .02 + R() * .01) { x.beginPath(); x.roundRect(u, y, .018, .011, .002); x.stroke(); } }); } }));   // the chimney wall
   const slope = S.add(sheet({ U, w: 1.0, h: .4, z: -.116, trans: .1, ppm: 3000, draw: x => { x.fillStyle = PAPER; x.beginPath(); x.moveTo(-.5, .2); x.lineTo(-.5, .16); x.lineTo(-.16, .16); x.lineTo(.34, -.04); x.lineTo(.5, -.04); x.lineTo(.5, .2); x.closePath(); x.fill();
     cut(x, () => { x.save(); x.translate(SKX, SKY); x.rotate(-SA); x.fillRect(-.022, -.02, .044, .04); x.restore(); x.lineWidth = .0006; for (let k = 1; k < 16; k++) { x.beginPath(); x.moveTo(-.5, SL(-.5) + k * .014); x.lineTo(.5, SL(.5) + k * .014); x.stroke(); } }); } }));   // the underside of the roof, boarded
@@ -392,7 +392,7 @@ export function stable(E) {
   const horse = S.add(sheet({ U, w: .18, h: .1, x: .0, y: -.11, z: -.104, trans: .1, ppm: 8000, draw: x => pony(x, .0, -.04, 1.3) }));
   const rug = S.add(sheet({ U, w: .18, h: .1, x: .0, y: -.11, z: -.1035, trans: .3, shadow: false, ppm: 8000, draw: x => { x.save(); x.translate(0, -.04); x.scale(1.3, 1.3); x.beginPath(); x.moveTo(-.016, .046); x.quadraticCurveTo(.0, .05, .026, .044); x.lineTo(.028, .024); x.quadraticCurveTo(.0, .02, -.02, .026); x.closePath(); x.clip(); check(x, -.03, .015, .06, .04, .003); x.restore(); } }));
   const cow = S.add(sheet({ U, w: .14, h: .08, x: -.17, y: -.12, z: -.104, trans: .2, ppm: 7000, draw: x => { x.fillStyle = PAPER; x.beginPath(); x.ellipse(0, .0, .04, .013, 0, Math.PI, 0, true); x.lineTo(.04, -.012); x.lineTo(-.04, -.012); x.fill(); x.beginPath(); x.ellipse(-.044, .004, .009, .007, -.4, 0, TAU); x.fill(); x.beginPath(); x.ellipse(-.044, .012, .004, .0015, .6, 0, TAU); x.fill(); } }));
-  const stall = S.add(sheet({ U, w: 1.0, h: .4, z: -.095, trans: .06, ppm: 3600, draw: x => { x.fillStyle = PAPER; for (const u of [-.09, .09]) { x.fillRect(u, -.15, .006, .13); x.beginPath(); x.moveTo(u, -.07); x.lineTo(u + (u < 0 ? .06 : -.06), -.09); x.lineTo(u + (u < 0 ? .06 : -.06), -.095); x.lineTo(u, -.076); x.fill(); } x.fillRect(LX - .002, LY - .1, .004, .2); } }));   // stall boards, the post with the lantern nail
+  const stall = S.add(sheet({ U, w: 1.0, h: .4, z: -.095, trans: .06, ppm: 3600, draw: x => { x.fillStyle = PAPER; for (const u of [-.09, .09]) { x.fillRect(u, -.15, .006, .13); x.beginPath(); x.moveTo(u, -.07); x.lineTo(u + (u < 0 ? -.06 : .06), -.09); x.lineTo(u + (u < 0 ? -.06 : .06), -.095); x.lineTo(u, -.076); x.fill(); } x.fillRect(LX - .002, LY - .1, .004, .2); } }));   // stall boards, the post with the lantern nail
   const lamp = S.add(sheet({ U, w: .02, h: .03, x: LX + .006, y: LY, z: -.093, trans: .3, glow: 3.0, glowCol: '#ffc070', ppm: 12000, glowRes: 1, shadow: false, draw: x => { x.fillStyle = PAPER; x.fillRect(-.004, -.008, .008, .002); x.fillRect(-.004, .006, .008, .002); x.fillRect(-.0005, .008, .001, .004); x.save(); x.fillStyle = '#c8a070'; x.fillRect(-.0035, -.006, .007, .012); x.restore(); }, glowDraw: g => { g.fillStyle = '#000'; g.fillRect(-.01, -.015, .02, .03); g.fillStyle = '#fff'; g.fillRect(-.0035, -.006, .007, .012); } }));
   const flare = S.add(glowDisc(.09, '#ffc88a')); flare.position.set(LX + .006, LY, -.092);
   const straw = S.add(sheet({ U, w: 1.0, h: .4, z: -.07, trans: .1, ppm: 3000, draw: x => { x.fillStyle = PAPER; band(x, -.5, .5, u => -.152 + .002 * Math.sin(u * 40), -.2); } }));

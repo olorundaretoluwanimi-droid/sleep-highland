@@ -1,5 +1,5 @@
-# Finish: 4K picture (Render run, artifact "picture") + 60-s storm loop (artifact "loop") darkening to 15 % over 30 min, then held,
-# + soundtrack (Sound run) → artifact "vermont" (one mp4, 4K 24 fps, AAC)
+# Finish: 4K picture (Render run, artifact "picture") + 60-s glen-at-midnight loop (artifact "loop") darkening to 15 % over 30 min, then held,
+# + soundtrack (Sound run) → artifact "highland" (one mp4, 4K 24 fps, AAC)
 # gh workflow run finish.yml -f pic_run=<id> -f loop_run=<id> -f sound_run=<id>
 name: Finish film
 on:
@@ -55,11 +55,11 @@ jobs:
           D=$($FF -i snd/soundtrack.m4a 2>&1 | grep -o 'Duration: [0-9:.]*' | cut -c11- | awk -F: '{print $1*3600+$2*60+$3}')
           N=$(python3 -c "import math; print(math.ceil(($D - $PIC - $RAMP) / 60) + 1)")
           { echo "file '$PWD/pic/sleep-video.mp4'"; for i in 0 1 2; do echo "file '$PWD/ramp/ramp_$i.mp4'"; done; for i in $(seq $N); do echo "file '$PWD/hold.mp4'"; done; } > list.txt
-          $FF -v error -y -f concat -safe 0 -i list.txt -i snd/soundtrack.m4a -map 0:v -map 1:a -c copy -t $D -movflags +faststart vermont.mp4
-          $FF -hide_banner -i vermont.mp4 2>&1 | grep -E "Duration|Stream" | tee -a "$GITHUB_STEP_SUMMARY"
-          ls -la vermont.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
-          mkdir stills; for t in 10 300 700 1200 1800 2400 $(python3 -c "print(int($PIC-20), int($PIC+10), int($PIC+900), int($PIC+1800), 7100)"); do $FF -v error -ss $t -i vermont.mp4 -frames:v 1 -vf scale=640:-2 -q:v 4 stills/t_$t.jpg; done
+          $FF -v error -y -f concat -safe 0 -i list.txt -i snd/soundtrack.m4a -map 0:v -map 1:a -c copy -t $D -movflags +faststart highland.mp4
+          $FF -hide_banner -i highland.mp4 2>&1 | grep -E "Duration|Stream" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -la highland.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir stills; for t in 10 300 700 1200 1800 2400 $(python3 -c "print(int($PIC-20), int($PIC+10), int($PIC+900), int($PIC+1800), 7100)"); do $FF -v error -ss $t -i highland.mp4 -frames:v 1 -vf scale=640:-2 -q:v 4 stills/t_$t.jpg; done
       - uses: actions/upload-artifact@v4
-        with: { name: vermont, path: vermont.mp4, retention-days: 30, compression-level: 0 }
+        with: { name: highland, path: highland.mp4, retention-days: 30, compression-level: 0 }
       - uses: actions/upload-artifact@v4
         with: { name: check, path: stills, retention-days: 5 }
